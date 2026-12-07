@@ -1,4 +1,6 @@
 :root {
+  /* Marca para saber que el diseño cargo (la revisa el rescate de index.html). No borrar. */
+  --tlt-estilos: ok;
   color-scheme: light;
   font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
   background: #f1f5f9;

@@ -11,11 +11,12 @@
   <body>
     <div id="root"></div>
     <script>
-      // Rescate de pantalla en blanco: si la app no se pudo cargar y la pantalla sigue vacia (ej. el telefono tenia la
-      // version anterior justo cuando se publico una nueva), se borra SOLO la copia guardada de la app (service worker y
-      // cache de archivos; NO la sesion ni los datos del cliente o trabajador) y se recarga.
+      // Rescate: si la app no se pudo cargar (pantalla vacia) o cargo SIN su diseño (botones grises, letra antigua), por
+      // ejemplo porque el telefono tenia la version anterior justo cuando se publico una nueva, se borra SOLO la copia
+      // guardada de los archivos de la app (NO la sesion ni los datos del cliente o trabajador) y se recarga.
       // Hasta 3 intentos por visita, con al menos 1 minuto entre uno y otro: nunca queda recargando sin parar, y si se
-      // publican varias versiones seguidas el telefono igual se recupera.
+      // publican varias versiones seguidas el telefono igual se recupera. Solo el ultimo intento desinstala el service
+      // worker (eso borra la suscripcion a las notificaciones de pedidos, por eso se deja como ultimo recurso).
       ;(function () {
         var CLAVE = 'tlt-rescate-v2'
         var enCurso = false
@@ -32,11 +33,29 @@
             return -1
           }
         }
+        // true si el diseño de la app cargo (el CSS principal define --tlt-estilos).
+        function estilosOk() {
+          try {
+            // Navegador muy antiguo que no entiende esta revision: no se rescata por diseño (solo por pantalla vacia).
+            if (!window.CSS || !CSS.supports || !CSS.supports('--tlt-x', '0')) return true
+            return getComputedStyle(document.documentElement).getPropertyValue('--tlt-estilos').trim() === 'ok'
+          } catch (e) {
+            return true
+          }
+        }
+        function intentoActual() {
+          try {
+            return JSON.parse(sessionStorage.getItem(CLAVE) || '{"n":0}').n
+          } catch (e) {
+            return 0
+          }
+        }
         var agendado = false
-        function rescatar() {
+        // forzar = rescatar aunque la pantalla tenga contenido (caso: la app funciona pero sin su diseño).
+        function rescatar(forzar) {
           if (enCurso) return
           var root = document.getElementById('root')
-          if (root && root.children.length > 0) return
+          if (forzar ? estilosOk() : root && root.children.length > 0) return
           var espera = esperaParaRescatar()
           if (espera < 0) return
           if (espera > 0) {
@@ -45,14 +64,14 @@
               agendado = true
               setTimeout(function () {
                 agendado = false
-                rescatar()
+                rescatar(forzar)
               }, espera + 1000)
             }
             return
           }
           enCurso = true
           var tareas = []
-          if ('serviceWorker' in navigator) {
+          if ('serviceWorker' in navigator && intentoActual() >= 3) {
             tareas.push(
               navigator.serviceWorker.getRegistrations().then(function (regs) {
                 return Promise.all(regs.map(function (r) { return r.unregister() }))
@@ -75,17 +94,22 @@
           'error',
           function (e) {
             var t = e && e.target
-            if (t && t.tagName === 'SCRIPT') setTimeout(rescatar, 500)
+            if (t && t.tagName === 'SCRIPT') setTimeout(function () { rescatar(false) }, 500)
+            if (t && t.tagName === 'LINK') setTimeout(function () { rescatar(true) }, 1500)
           },
           true,
         )
+        // Cuando termino de cargar todo, se revisa que el diseño este aplicado.
+        window.addEventListener('load', function () {
+          setTimeout(function () { rescatar(true) }, 1500)
+        })
         var intentos = 0
         function revisar() {
           var root = document.getElementById('root')
           if (root && root.children.length > 0) return
           // Si todavia se esta descargando el codigo (internet lento), se espera un poco mas.
           if (document.readyState === 'loading' && intentos++ < 15) return setTimeout(revisar, 4000)
-          rescatar()
+          rescatar(false)
         }
         setTimeout(revisar, 10000)
       })()

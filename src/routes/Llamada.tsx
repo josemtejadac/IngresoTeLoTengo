@@ -3,7 +3,7 @@ import { supabase } from '../lib/supabase'
 import type { Profile } from '../types'
 import { AGENTES, HERRAMIENTAS, MODELO_LIVE, instruccionesAgente, type AgenteId, type ContextoNegocio } from '../lib/agentesLlamada'
 import { SesionLive, type EstadoSesion } from '../lib/llamadaLive'
-import { Microfono, Parlante } from '../lib/audioLlamada'
+import { Microfono, Parlante, crearAudioDeLlamada } from '../lib/audioLlamada'
 import './llamada.css'
 
 type Fase = 'inicio' | 'conectando' | 'en_llamada' | 'terminada'
@@ -185,6 +185,21 @@ export function Llamada({ profile }: { profile: Profile }) {
 
   // ---- iniciar ----
   async function iniciar() {
+    // El audio se crea en este mismo toque, antes de cualquier espera: si no, el iPhone lo deja mudo y la llamada no parte.
+    let ctx: AudioContext
+    try {
+      ctx = crearAudioDeLlamada()
+    } catch {
+      setError('Este navegador no permite audio. Abre telotengomarket.cl/llamada en Chrome o Safari.')
+      return
+    }
+    ctxAudio.current = ctx
+    if (!navigator.mediaDevices?.getUserMedia) {
+      ctx.close().catch(() => {})
+      ctxAudio.current = null
+      setError('Este navegador no deja usar el micrófono. Abre telotengomarket.cl/llamada directo en Chrome o Safari (no desde WhatsApp u otra app).')
+      return
+    }
     setError(null)
     setFase('conectando')
     setLineas([])
@@ -208,9 +223,7 @@ export function Llamada({ profile }: { profile: Profile }) {
       }
       streamRef.current = stream
 
-      const ctx = new AudioContext()
-      ctxAudio.current = ctx
-      await ctx.resume()
+      if (ctx.state === 'suspended') await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 1500))])
       for (const a of AGENTES) parlantes.current[a.id] = new Parlante(ctx)
 
       const contexto = await llamarServidor<ContextoNegocio>('contexto')
@@ -267,7 +280,7 @@ export function Llamada({ profile }: { profile: Profile }) {
         const algunoHabla = AGENTES.some((a) => parlantes.current[a.id]?.hablando)
         if (algunoHabla && nivel < UMBRAL_INTERRUPCION) return
         sesiones.current[activoRef.current]?.enviarAudio(b64)
-      })
+      }, ctx)
 
       enLlamada.current = true
       setFase('en_llamada')

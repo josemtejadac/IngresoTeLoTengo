@@ -26,12 +26,25 @@ export class Microfono {
   private paso = 3
   private alBloque: (base64: string, nivel: number) => void = () => {}
 
-  async iniciar(stream: MediaStream, alBloque: (base64: string, nivel: number) => void): Promise<void> {
+  private propio = false
+  private silencio: GainNode | null = null
+
+  /**
+   * Usa el mismo AudioContext de la llamada (creado al tocar "Iniciar llamada"): en iPhone el audio solo se
+   * habilita si se crea en ese toque, no despues de pedir permisos.
+   */
+  async iniciar(stream: MediaStream, alBloque: (base64: string, nivel: number) => void, ctxCompartido?: AudioContext): Promise<void> {
     this.alBloque = alBloque
-    const ctx = new AudioContext()
+    const ctx = ctxCompartido ?? new AudioContext()
+    this.propio = !ctxCompartido
     this.ctx = ctx
     this.paso = ctx.sampleRate / 16000
     this.fuente = ctx.createMediaStreamSource(stream)
+    // Salida en silencio: algunos navegadores (Safari) solo procesan los nodos conectados a los parlantes.
+    const silencio = ctx.createGain()
+    silencio.gain.value = 0
+    silencio.connect(ctx.destination)
+    this.silencio = silencio
     const recibir = (muestras: Float32Array) => this.recibir(muestras)
     try {
       const url = URL.createObjectURL(new Blob([CODIGO_CAPTURA], { type: 'application/javascript' }))
@@ -40,16 +53,17 @@ export class Microfono {
       const nodo = new AudioWorkletNode(ctx, 'captura-llamada')
       nodo.port.onmessage = (ev) => recibir(ev.data as Float32Array)
       this.fuente.connect(nodo)
+      nodo.connect(silencio)
       this.nodo = nodo
     } catch {
       // Navegadores sin AudioWorklet: metodo antiguo.
       const nodo = ctx.createScriptProcessor(4096, 1, 1)
       nodo.onaudioprocess = (ev) => recibir(ev.inputBuffer.getChannelData(0).slice(0))
       this.fuente.connect(nodo)
-      nodo.connect(ctx.destination)
+      nodo.connect(silencio)
       this.nodo = nodo
     }
-    if (ctx.state === 'suspended') await ctx.resume()
+    if (ctx.state === 'suspended') await Promise.race([ctx.resume(), new Promise((r) => setTimeout(r, 1500))])
   }
 
   private recibir(muestras: Float32Array) {
@@ -78,13 +92,34 @@ export class Microfono {
     try {
       this.fuente?.disconnect()
       this.nodo?.disconnect()
+      this.silencio?.disconnect()
     } catch {
       // ya desconectado
     }
-    this.ctx?.close().catch(() => {})
+    if (this.propio) this.ctx?.close().catch(() => {})
     this.ctx = null
     this.pendiente = []
   }
+}
+
+/**
+ * Crea el audio de la llamada en el mismo toque del boton (obligatorio en iPhone) y lo "despierta" con un
+ * sonido mudo cortisimo. Debe llamarse ANTES de cualquier await.
+ */
+export function crearAudioDeLlamada(): AudioContext {
+  const Ctx = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext
+  const ctx = new Ctx()
+  try {
+    const buffer = ctx.createBuffer(1, 1, 22050)
+    const fuente = ctx.createBufferSource()
+    fuente.buffer = buffer
+    fuente.connect(ctx.destination)
+    fuente.start(0)
+  } catch {
+    // sin desbloqueo
+  }
+  ctx.resume().catch(() => {})
+  return ctx
 }
 
 /** Reproduce el audio de un agente en orden, sin cortes, y permite cortarlo al instante si lo interrumpen. */

@@ -138,6 +138,7 @@
   font-weight: 800;
   font-size: 1.4rem;
   color: #fff;
+  background: var(--color);
   background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--color) 70%, #fff), var(--color));
   box-shadow: 0 0 24px color-mix(in srgb, var(--color) 45%, transparent);
   margin-bottom: 4px;
@@ -251,6 +252,7 @@
   font-size: clamp(1.8rem, 5vw, 3rem);
   font-weight: 800;
   color: #fff;
+  background: var(--color);
   background: radial-gradient(circle at 30% 30%, color-mix(in srgb, var(--color) 65%, #fff), var(--color));
 }
 

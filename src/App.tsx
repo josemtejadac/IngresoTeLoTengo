@@ -51,6 +51,8 @@ function App() {
     }
 
     if (!session) {
+      // En /llamada se inicia sesion ahi mismo (sin pasar por la portada); despues queda directo en la llamada.
+      if (window.location.pathname.startsWith('/llamada')) return <Login />
       return showLogin ? (
         <Login onBack={() => setShowLogin(false)} />
       ) : (

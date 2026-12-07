@@ -11,22 +11,46 @@
   <body>
     <div id="root"></div>
     <script>
-      // Rescate de pantalla en blanco: si el codigo de la app ya se ejecuto y la pantalla sigue vacia (ej. el telefono
-      // guardo una copia danada de la app), se borra SOLO esa copia guardada (service worker y cache de archivos;
-      // NO la sesion ni los datos del cliente o trabajador) y se recarga una vez. Una sola vez por visita.
+      // Rescate de pantalla en blanco: si la app no se pudo cargar y la pantalla sigue vacia (ej. el telefono tenia la
+      // version anterior justo cuando se publico una nueva), se borra SOLO la copia guardada de la app (service worker y
+      // cache de archivos; NO la sesion ni los datos del cliente o trabajador) y se recarga.
+      // Hasta 3 intentos por visita, con al menos 1 minuto entre uno y otro: nunca queda recargando sin parar, y si se
+      // publican varias versiones seguidas el telefono igual se recupera.
       ;(function () {
-        var intentos = 0
-        function revisar() {
+        var CLAVE = 'tlt-rescate-v2'
+        var enCurso = false
+        // Devuelve 0 si se puede rescatar ahora, los milisegundos que faltan si hay que esperar, o -1 si ya no se intenta mas.
+        function esperaParaRescatar() {
+          try {
+            var datos = JSON.parse(sessionStorage.getItem(CLAVE) || '{"n":0,"t":0}')
+            if (datos.n >= 3) return -1
+            var falta = 60000 - (Date.now() - datos.t)
+            if (falta > 0) return falta
+            sessionStorage.setItem(CLAVE, JSON.stringify({ n: datos.n + 1, t: Date.now() }))
+            return 0
+          } catch (e) {
+            return -1
+          }
+        }
+        var agendado = false
+        function rescatar() {
+          if (enCurso) return
           var root = document.getElementById('root')
           if (root && root.children.length > 0) return
-          // Si todavia se esta descargando el codigo (internet lento), se espera un poco mas.
-          if (document.readyState === 'loading' && intentos++ < 15) return setTimeout(revisar, 4000)
-          try {
-            if (sessionStorage.getItem('tlt-rescate')) return
-            sessionStorage.setItem('tlt-rescate', '1')
-          } catch (e) {
+          var espera = esperaParaRescatar()
+          if (espera < 0) return
+          if (espera > 0) {
+            // Todavia no pasa el minuto desde el intento anterior: se vuelve a revisar cuando pase.
+            if (!agendado) {
+              agendado = true
+              setTimeout(function () {
+                agendado = false
+                rescatar()
+              }, espera + 1000)
+            }
             return
           }
+          enCurso = true
           var tareas = []
           if ('serviceWorker' in navigator) {
             tareas.push(
@@ -45,6 +69,23 @@
           Promise.all(tareas)
             .catch(function () {})
             .then(function () { location.reload() })
+        }
+        // Si el archivo principal de la app no se pudo descargar, se rescata al tiro (sin esperar los 10 segundos).
+        window.addEventListener(
+          'error',
+          function (e) {
+            var t = e && e.target
+            if (t && t.tagName === 'SCRIPT') setTimeout(rescatar, 500)
+          },
+          true,
+        )
+        var intentos = 0
+        function revisar() {
+          var root = document.getElementById('root')
+          if (root && root.children.length > 0) return
+          // Si todavia se esta descargando el codigo (internet lento), se espera un poco mas.
+          if (document.readyState === 'loading' && intentos++ < 15) return setTimeout(revisar, 4000)
+          rescatar()
         }
         setTimeout(revisar, 10000)
       })()

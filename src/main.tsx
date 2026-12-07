@@ -7,15 +7,18 @@ import { registrarServiceWorker } from './registrarServiceWorker'
 
 registrarServiceWorker()
 // Marca de version (cambia el nombre del archivo principal al publicar, util tras limpiar la cache de Cloudflare).
-;(window as unknown as { __tltBuild: string }).__tltBuild = '2026-10-20b'
+;(window as unknown as { __tltBuild: string }).__tltBuild = '2026-12-07'
 
 // Si al abrir una pantalla falla la descarga de su archivo (por ejemplo justo mientras se publica una version
 // nueva), se recarga la app una sola vez para tomar los archivos nuevos, en vez de quedar en blanco.
+// Como maximo 3 veces por visita y con 1 minuto entre una y otra (antes era 1 sola vez por visita: si se publicaban
+// varias versiones seguidas, el telefono quedaba en blanco).
 window.addEventListener('vite:preloadError', () => {
   // OJO: no se llama preventDefault: si se hiciera, la pantalla recibiria un resultado vacio y fallaria.
   try {
-    if (sessionStorage.getItem('tlt-recarga-chunk')) return
-    sessionStorage.setItem('tlt-recarga-chunk', '1')
+    const datos = JSON.parse(sessionStorage.getItem('tlt-recarga-chunk-v2') ?? '{"n":0,"t":0}') as { n: number; t: number }
+    if (datos.n >= 3 || Date.now() - datos.t < 60_000) return
+    sessionStorage.setItem('tlt-recarga-chunk-v2', JSON.stringify({ n: datos.n + 1, t: Date.now() }))
   } catch {
     // sin sessionStorage igual se intenta recargar
   }

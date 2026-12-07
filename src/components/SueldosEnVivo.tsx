@@ -4,6 +4,7 @@ import { formatCLP } from '../lib/payroll'
 import { formatHoursMinutes } from '../lib/hours'
 import { currentMonthValue, loadMonthPaySummary, loadWeekPaySummary } from '../lib/payHistory'
 import { getCurrentWeek } from '../lib/weeklyBonus'
+import { fechaCorta } from '../lib/faltas'
 
 interface Fila {
   worker: Profile
@@ -17,6 +18,8 @@ interface Fila {
   /** Solo tiene valor para sueldo semanal: si la meta de venta de ESTA semana se cumplio o no. */
   weeklyBonusEarned: boolean | null
   feriadoTotal: number
+  faltas: string[]
+  descuentoFaltas: number
 }
 
 /**
@@ -47,6 +50,8 @@ export function SueldosEnVivo({ workers }: { workers: Profile[] }) {
             weeklyBonusTotal: s.weeklyBonusTotal,
             weeklyBonusEarned: s.weeklyBonusEarned,
             feriadoTotal: s.feriadoTotal,
+            faltas: s.pay.faltas,
+            descuentoFaltas: s.pay.descuentoFaltas,
           }
         }
         const m = await loadMonthPaySummary(w, currentMonthValue())
@@ -61,6 +66,8 @@ export function SueldosEnVivo({ workers }: { workers: Profile[] }) {
           weeklyBonusTotal: m.weeklyBonusTotal,
           weeklyBonusEarned: null,
           feriadoTotal: m.feriadoTotal,
+          faltas: m.pay.faltas,
+          descuentoFaltas: m.pay.descuentoFaltas,
         }
       }),
     )
@@ -132,6 +139,12 @@ export function SueldosEnVivo({ workers }: { workers: Profile[] }) {
                   {f.feriadoTotal > 0 && (
                     <p>
                       Feriados/irrenunciables trabajados: <strong>{formatCLP(f.feriadoTotal)}</strong>
+                    </p>
+                  )}
+                  {f.faltas.length > 0 && (
+                    <p className="pay-falta">
+                      Faltas: {f.faltas.map((d) => fechaCorta(d)).join(', ')} →{' '}
+                      <strong>-{formatCLP(f.descuentoFaltas)}</strong>
                     </p>
                   )}
                   <p className="pago-mes-total">

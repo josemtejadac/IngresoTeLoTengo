@@ -5,6 +5,7 @@ import { Logo } from '../../components/Logo'
 import { HistorialPedidosTienda } from '../../components/HistorialPedidosTienda'
 import { HistorialPagos } from '../../components/HistorialPagos'
 import { SueldosEnVivo } from '../../components/SueldosEnVivo'
+import { FaltasAdmin } from '../../components/FaltasAdmin'
 import { ReporteLimpieza } from '../../components/ReporteLimpieza'
 import { AsistenteTienda } from '../../components/AsistenteTienda'
 import { AlertaPedidosNuevos } from '../../components/AlertaPedidosNuevos'
@@ -159,6 +160,8 @@ const TYPE_LABELS: Record<Attendance['type'], string> = {
 
 export function AdminDashboard({ profile }: AdminDashboardProps) {
   const [workers, setWorkers] = useState<Profile[]>([])
+  // Al marcar o quitar una falta, los sueldos en tiempo real se recalculan.
+  const [versionSueldos, setVersionSueldos] = useState(0)
   const [records, setRecords] = useState<AttendanceRow[]>([])
   const [filterWorker, setFilterWorker] = useState<string>('all')
   const [filterMode, setFilterMode] = useState<'day' | 'month'>('day')
@@ -1202,7 +1205,8 @@ export function AdminDashboard({ profile }: AdminDashboardProps) {
       </section>
       )}
 
-      {activeTab === 'trabajadores' && <SueldosEnVivo workers={workers} />}
+      {activeTab === 'trabajadores' && <SueldosEnVivo key={versionSueldos} workers={workers} />}
+      {activeTab === 'trabajadores' && <FaltasAdmin workers={workers} onCambio={() => setVersionSueldos((v) => v + 1)} />}
 
       {/* Un solo historial: el selector de trabajador va dentro del mismo cuadro. */}
       {activeTab === 'trabajadores' &&

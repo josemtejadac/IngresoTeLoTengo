@@ -14,6 +14,7 @@ import {
   type WeekRange,
 } from './weeklyBonus'
 import { computeFeriadoBonus, loadFeriados, loadFeriadoExclusionsForWorker, type FeriadoDay } from './feriados'
+import { loadFechasFalta } from './faltas'
 
 const MONTH_NAMES = [
   'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
@@ -78,7 +79,8 @@ export async function loadMonthPaySummary(worker: Profile, month: string): Promi
 
   const extensiones = await loadExtensionesTrabajador(worker.id, start, end)
   const shifts = annotateOvertime(computeShifts((data as Attendance[]) ?? []), worker, extensiones)
-  const pay = computePaySummary(shifts, worker, start, end)
+  const faltas = await loadFechasFalta(worker.id, toISODate(start), toISODate(new Date(year, monthIndex + 1, 0)))
+  const pay = computePaySummary(shifts, worker, start, end, faltas)
 
   const weeklyBonusRows = await loadWeeklyBonusForWorker(worker.id, month)
   const weeklyBonusTotal = totalEarned(weeklyBonusRows)
@@ -87,9 +89,10 @@ export async function loadMonthPaySummary(worker: Profile, month: string): Promi
   const excludedDates = new Set(exclusions.map((e) => e.fecha))
   const feriadoSummary = computeFeriadoBonus(shifts, feriados, excludedDates)
 
+  // Las faltas se descuentan del sueldo base: en el resumen del mes solo si cobra mensual (el semanal se ve por semana).
   const total =
     pay.payFrequency === 'monthly'
-      ? pay.baseAmount + pay.overtimePay + pay.tuesdayBonusTotal + weeklyBonusTotal + feriadoSummary.total
+      ? pay.baseAmount - pay.descuentoFaltas + pay.overtimePay + pay.tuesdayBonusTotal + weeklyBonusTotal + feriadoSummary.total
       : pay.overtimePay + pay.tuesdayBonusTotal + weeklyBonusTotal + feriadoSummary.total
 
   return {
@@ -117,7 +120,7 @@ export interface WeekPaySummary {
   weeklyBonusTotal: number
   feriadoDays: FeriadoDay[]
   feriadoTotal: number
-  /** Base + horas extra + bono martes + bono semanal + feriados de esa semana (lunes a domingo). */
+  /** Base - faltas + horas extra + bono martes + bono semanal + feriados de esa semana (lunes a domingo). */
   total: number
 }
 
@@ -156,7 +159,8 @@ export async function loadWeekPaySummary(worker: Profile, week: WeekRange): Prom
 
   const extensiones = await loadExtensionesTrabajador(worker.id, start, end)
   const shifts = annotateOvertime(computeShifts((data as Attendance[]) ?? []), worker, extensiones)
-  const pay = computePaySummary(shifts, worker, start, end)
+  const faltas = await loadFechasFalta(worker.id, toISODate(week.start), toISODate(week.end))
+  const pay = computePaySummary(shifts, worker, start, end, faltas)
 
   const bonusRow = await loadWeeklyBonusRow(worker.id, week)
   const weeklyBonusEarned = bonusRow?.earned ?? false
@@ -166,7 +170,7 @@ export async function loadWeekPaySummary(worker: Profile, week: WeekRange): Prom
   const excludedDates = new Set(exclusions.map((e) => e.fecha))
   const feriadoSummary = computeFeriadoBonus(shifts, feriados, excludedDates)
 
-  const total = pay.baseAmount + pay.overtimePay + pay.tuesdayBonusTotal + weeklyBonusTotal + feriadoSummary.total
+  const total = pay.baseAmount - pay.descuentoFaltas + pay.overtimePay + pay.tuesdayBonusTotal + weeklyBonusTotal + feriadoSummary.total
 
   return {
     week,

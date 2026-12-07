@@ -4859,3 +4859,33 @@ body:has(.tema-halloween) {
   color: #15803d;
   font-weight: 600;
 }
+
+/* Faltas: linea del descuento en el sueldo y formulario del admin. */
+.pay-falta {
+  color: #b91c1c;
+}
+
+.falta-dia {
+  display: inline-block;
+  margin: 0 4px 2px 0;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fee2e2;
+  color: #991b1b;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.faltas-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  margin: 8px 0;
+}
+
+.faltas-form select,
+.faltas-form input {
+  padding: 8px 10px;
+  font-size: 0.95rem;
+}

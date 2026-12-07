@@ -11,6 +11,7 @@ import {
   type MonthPaySummary,
   type WeekPaySummary,
 } from '../lib/payHistory'
+import { fechaCorta } from '../lib/faltas'
 import {
   loadPagosSueldo,
   marcarPagado,
@@ -236,6 +237,12 @@ export function HistorialPagos({
                     <strong>{formatCLP(s.feriadoTotal)}</strong>
                   </p>
                 )}
+                {s.pay.faltas.length > 0 && (
+                  <p className="pay-falta">
+                    Faltas: {s.pay.faltas.map((f) => fechaCorta(f)).join(', ')} →{' '}
+                    <strong>-{formatCLP(s.pay.descuentoFaltas)}</strong>
+                  </p>
+                )}
                 <p className="pago-mes-total">
                   Total de la semana: <strong>{formatCLP(s.total)}</strong>
                 </p>
@@ -318,6 +325,12 @@ export function HistorialPagos({
                 <p>
                   Feriados/irrenunciables: {m.feriadoDays.map((d) => `${d.nombre} (${formatCLP(d.monto)})`).join(', ')} →{' '}
                   <strong>{formatCLP(m.feriadoTotal)}</strong>
+                </p>
+              )}
+              {m.pay.faltas.length > 0 && m.pay.payFrequency === 'monthly' && (
+                <p className="pay-falta">
+                  Faltas: {m.pay.faltas.map((f) => fechaCorta(f)).join(', ')} →{' '}
+                  <strong>-{formatCLP(m.pay.descuentoFaltas)}</strong>
                 </p>
               )}
               <p className="pago-mes-total">

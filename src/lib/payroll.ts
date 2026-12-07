@@ -88,6 +88,21 @@ export interface PaySummary {
   overtimePay: number
   tuesdayBonusCount: number
   tuesdayBonusTotal: number
+  /** Dias de falta (AAAA-MM-DD) dentro del periodo, marcados por el admin. */
+  faltas: string[]
+  /** Lo que se descuenta por cada dia de falta: sueldo mensual / 30 o sueldo semanal / 7. */
+  valorDiaFalta: number
+  /** Total a descontar por las faltas del periodo. */
+  descuentoFaltas: number
+}
+
+/** Valor de un dia para descontar una falta: sueldo mensual / 30, o sueldo semanal / 7. */
+export function valorDiaFalta(profile: Pick<Profile, 'pay_amount' | 'pay_frequency'>): number {
+  const sueldo = Number(profile.pay_amount ?? 0)
+  if (!sueldo) return 0
+  if (profile.pay_frequency === 'monthly') return Math.round(sueldo / 30)
+  if (profile.pay_frequency === 'weekly') return Math.round(sueldo / 7)
+  return 0
 }
 
 /**
@@ -101,20 +116,29 @@ export function computePaySummary(
   profile: Profile,
   periodStart: Date,
   periodEnd: Date,
+  /** Faltas del trabajador (AAAA-MM-DD); solo cuentan las que caen dentro del periodo. */
+  faltasTrabajador: string[] = [],
 ): PaySummary {
   const overtimeMs = shifts.reduce((sum, s) => sum + s.overtimeMs, 0)
   const overtimeHours = overtimeMs / 3600000
   const overtimePay = Math.round(overtimeHours * OVERTIME_RATE_PER_HOUR)
 
+  const desde = fechaLocal(periodStart)
+  const hasta = fechaLocal(periodEnd)
+  const faltas = [...new Set(faltasTrabajador)].filter((f) => f >= desde && f < hasta).sort()
+  const enFalta = new Set(faltas)
+
+  // El bono de martes es "si trabaja ese dia": un martes con falta no lo suma.
   let tuesdayBonusCount = 0
   if (profile.tuesday_bonus > 0) {
     const cursor = new Date(periodStart)
     while (cursor < periodEnd) {
-      if (cursor.getDay() === 2) tuesdayBonusCount++
+      if (cursor.getDay() === 2 && !enFalta.has(fechaLocal(cursor))) tuesdayBonusCount++
       cursor.setDate(cursor.getDate() + 1)
     }
   }
   const tuesdayBonusTotal = tuesdayBonusCount * profile.tuesday_bonus
+  const valorDia = valorDiaFalta(profile)
 
   return {
     baseAmount: profile.pay_amount ?? 0,
@@ -123,6 +147,9 @@ export function computePaySummary(
     overtimePay,
     tuesdayBonusCount,
     tuesdayBonusTotal,
+    faltas,
+    valorDiaFalta: valorDia,
+    descuentoFaltas: faltas.length * valorDia,
   }
 }
 

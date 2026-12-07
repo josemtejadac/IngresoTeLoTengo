@@ -56,6 +56,7 @@ import {
   type PendienteEntry,
 } from '../../lib/pendientes'
 import { loadNameDirectory } from '../../lib/directory'
+import { fechaCorta, loadFechasFalta } from '../../lib/faltas'
 import {
   computeFeriadoBonus,
   loadFeriados,
@@ -201,7 +202,10 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
 
     const extensiones = await loadExtensionesTrabajador(profile.id, start, end).catch(() => ({}))
     const shifts = annotateOvertime(computeShifts((data as Attendance[]) ?? []), profile, extensiones)
-    setPaySummary(computePaySummary(shifts, profile, start, end))
+    const ultimoDia = new Date(end.getFullYear(), end.getMonth(), end.getDate() - 1)
+    const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+    const faltas = await loadFechasFalta(profile.id, iso(start), iso(ultimoDia))
+    setPaySummary(computePaySummary(shifts, profile, start, end, faltas))
 
     let fijos = feriadosCache.current
     if (!fijos || Date.now() - fijos.en > DATOS_FIJOS_MS) {
@@ -325,6 +329,19 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
       supabase.removeChannel(channel)
     }
   }, [loadRecords, loadLastRecord, loadPaySummary, loadBonusRows, profile.id])
+
+  useEffect(() => {
+    const channel = supabase
+      .channel(`ingreso_faltas_worker_${profile.id}`)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'ingreso_faltas', filter: `worker_id=eq.${profile.id}` }, () => {
+        loadPaySummary()
+        loadBonusRows()
+      })
+      .subscribe()
+    return () => {
+      supabase.removeChannel(channel)
+    }
+  }, [loadPaySummary, loadBonusRows, profile.id])
 
   const refreshAll = useCallback(() => {
     loadRecords()
@@ -696,12 +713,28 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
               → <strong>{formatCLP(feriadoSummary.total)}</strong>
             </p>
           )}
+          {paySummary.faltas.length > 0 && (
+            <p className="pay-falta">
+              Faltas {paySummary.payFrequency === 'weekly' ? 'esta semana' : 'este mes'}:{' '}
+              {paySummary.faltas.map((f) => (
+                <span key={f} className="falta-dia">
+                  {fechaCorta(f)}
+                </span>
+              ))}{' '}
+              → <strong>-{formatCLP(paySummary.descuentoFaltas)}</strong>
+              <span className="subtitle">
+                {' '}
+                ({paySummary.faltas.length} × {formatCLP(paySummary.valorDiaFalta)}, sueldo ÷ {paySummary.payFrequency === 'weekly' ? '7' : '30'})
+              </span>
+            </p>
+          )}
           {paySummary.payFrequency === 'monthly' && (
             <p className="pay-total">
               Total del mes:{' '}
               <strong>
                 {formatCLP(
-                  paySummary.baseAmount +
+                  paySummary.baseAmount -
+                    paySummary.descuentoFaltas +
                     paySummary.overtimePay +
                     paySummary.tuesdayBonusTotal +
                     totalEarned(weeklyBonusRows) +
@@ -715,7 +748,8 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
               Total de esta semana ({formatWeekLabel(getCurrentWeek())}):{' '}
               <strong>
                 {formatCLP(
-                  paySummary.baseAmount +
+                  paySummary.baseAmount -
+                    paySummary.descuentoFaltas +
                     paySummary.overtimePay +
                     paySummary.tuesdayBonusTotal +
                     (isWeekEarned(weeklyBonusRows, getCurrentWeek()) ? WEEKLY_BONUS_AMOUNT : 0) +

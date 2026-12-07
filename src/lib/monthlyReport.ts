@@ -4,6 +4,7 @@ import { supabase } from './supabase'
 import type { Attendance, Profile } from '../types'
 import { computeShifts, formatHoursMinutes, formatTime } from './hours'
 import { annotateOvertime, computePaySummary, formatCLP, loadExtensionesTrabajador } from './payroll'
+import { fechaCorta, loadFechasFalta } from './faltas'
 import { loadWeeklyBonusForWorker, totalEarned, WEEKLY_BONUS_AMOUNT } from './weeklyBonus'
 import { computeFeriadoBonus, loadFeriados, loadFeriadoExclusionsForWorker } from './feriados'
 
@@ -52,7 +53,12 @@ export async function downloadMonthlyHoursPdf(worker: Profile, month: string) {
   const extensiones = await loadExtensionesTrabajador(worker.id, start, end)
   const shifts = annotateOvertime(computeShifts((data as Attendance[]) ?? []), worker, extensiones)
   const totalMs = shifts.reduce((sum, s) => sum + s.workedMs, 0)
-  const pay = computePaySummary(shifts, worker, start, end)
+  const faltas = await loadFechasFalta(
+    worker.id,
+    `${yearStr}-${monthStr}-01`,
+    `${yearStr}-${monthStr}-${String(lastDay).padStart(2, '0')}`,
+  )
+  const pay = computePaySummary(shifts, worker, start, end, faltas)
   const weeklyBonusRows = await loadWeeklyBonusForWorker(worker.id, month)
   const weeklyBonusEarnedCount = weeklyBonusRows.filter((r) => r.earned).length
   const weeklyBonusTotal = totalEarned(weeklyBonusRows)
@@ -144,11 +150,21 @@ export async function downloadMonthlyHoursPdf(worker: Profile, month: string) {
             ],
           ]
         : []),
+      ...(pay.faltas.length > 0
+        ? [
+            [
+              `Faltas: ${pay.faltas.map((f) => fechaCorta(f)).join(', ')} (${pay.faltas.length} × ${formatCLP(
+                pay.valorDiaFalta,
+              )}) = -${formatCLP(pay.descuentoFaltas)}${worker.pay_frequency === 'monthly' ? '' : ' (se descuenta del sueldo semanal de esa semana)'}`,
+            ],
+          ]
+        : []),
       ...(worker.pay_frequency === 'monthly'
         ? [
             [
               `Total del mes: ${formatCLP(
-                pay.baseAmount +
+                pay.baseAmount -
+                  pay.descuentoFaltas +
                   pay.overtimePay +
                   pay.tuesdayBonusTotal +
                   weeklyBonusTotal +

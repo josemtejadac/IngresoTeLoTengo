@@ -13,8 +13,6 @@ const Tienda = lazy(() => import('./routes/Tienda').then((m) => ({ default: m.Ti
 const AdminDashboard = lazy(() => import('./routes/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })))
 const WorkerDashboard = lazy(() => import('./routes/worker/WorkerDashboard').then((m) => ({ default: m.WorkerDashboard })))
 const PaginaWeb = lazy(() => import('./routes/PaginaWeb').then((m) => ({ default: m.PaginaWeb })))
-// Llamada de voz con agentes de IA (temporal, solo administradores).
-const Llamada = lazy(() => import('./routes/Llamada').then((m) => ({ default: m.Llamada })))
 
 function App() {
   const isTienda = window.location.pathname.startsWith('/tienda')
@@ -51,8 +49,6 @@ function App() {
     }
 
     if (!session) {
-      // En /llamada se inicia sesion ahi mismo (sin pasar por la portada); despues queda directo en la llamada.
-      if (window.location.pathname.startsWith('/llamada')) return <Login />
       return showLogin ? (
         <Login onBack={() => setShowLogin(false)} />
       ) : (
@@ -64,16 +60,6 @@ function App() {
       return (
         <div className="page-center">
           <p>Tu cuenta no tiene un perfil asignado. Contacta al administrador.</p>
-        </div>
-      )
-    }
-
-    if (window.location.pathname.startsWith('/llamada')) {
-      return profile.role === 'admin' ? (
-        <Llamada profile={profile} />
-      ) : (
-        <div className="page-center">
-          <p>La llamada con los agentes es solo para el administrador.</p>
         </div>
       )
     }

@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { FiltroStockBotones } from './FiltroStockBotones'
-import { FacturaStock } from './FacturaStock'
 import { Merma } from './Merma'
 import { ElegirProductosPromo, type ItemPromo } from './ElegirProductosPromo'
 import { CategoriasAdmin } from './CategoriasAdmin'
@@ -52,7 +51,6 @@ export function InventarioAdmin() {
   const [categorias, setCategorias] = useState<string[]>([])
   const [productos, setProductos] = useState<Producto[]>([])
   const [filtroStock, setFiltroStock] = useState<FiltroStock>('todos')
-  const [verFactura, setVerFactura] = useState(false)
   const [totalModo, setTotalModo] = useState<number | null>(null)
   const [editing, setEditing] = useState<Producto | null>(null)
   const [editNombre, setEditNombre] = useState('')
@@ -485,9 +483,6 @@ export function InventarioAdmin() {
           </span>
         </h2>
         <div className="table-controls inventario-acciones">
-          <button className="btn btn-primary btn-small" onClick={() => setVerFactura(true)}>
-            🧾 Cargar factura
-          </button>
           <Merma tipo="merma" />
           <Merma tipo="gasto_operativo" />
           <label className="inventario-excel">
@@ -1028,7 +1023,6 @@ export function InventarioAdmin() {
         </div>
       )}
 
-      {verFactura && <FacturaStock onCerrar={() => setVerFactura(false)} onListo={() => runSearch()} />}
     </section>
   )
 }

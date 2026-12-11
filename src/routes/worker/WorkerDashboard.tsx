@@ -9,7 +9,6 @@ import { AgregarPendientes } from '../../components/AgregarPendientes'
 import { PendientesPorCliente } from '../../components/PendientesPorCliente'
 import { HistorialPedidosTienda } from '../../components/HistorialPedidosTienda'
 import { ReporteLimpieza } from '../../components/ReporteLimpieza'
-import { AsistenteTienda } from '../../components/AsistenteTienda'
 import { AlertaPedidosNuevos } from '../../components/AlertaPedidosNuevos'
 import { MesActual } from '../../components/MesActual'
 import { NotificacionesPush } from '../../components/NotificacionesPush'
@@ -1012,7 +1011,6 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
         </section>
       )}
       <AlertaPedidosNuevos onVerPedidos={() => setActiveTab('pedidos')} onCantidad={setPedidosPendientes} />
-      <AsistenteTienda />
     </div>
   )
 }

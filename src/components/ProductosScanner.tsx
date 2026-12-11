@@ -3,7 +3,6 @@ import { formatCLP } from '../lib/payroll'
 import { supabase } from '../lib/supabase'
 import { useRealtimeRefresh } from '../lib/realtime'
 import { FiltroStockBotones } from './FiltroStockBotones'
-import { FacturaStock } from './FacturaStock'
 import { Merma } from './Merma'
 import {
   actualizarPrecioStock,
@@ -42,8 +41,6 @@ export function ProductosScanner() {
   const [guardandoId, setGuardandoId] = useState<string | null>(null)
   // El admin decide quien puede editar; se consulta cada vez que se abre esta pestaña.
   const [puedeEditar, setPuedeEditar] = useState(false)
-  const [puedeFacturas, setPuedeFacturas] = useState(false)
-  const [verFactura, setVerFactura] = useState(false)
   const [subiendoFotoId, setSubiendoFotoId] = useState<string | null>(null)
   const buscarInputRef = useRef<HTMLInputElement>(null)
 
@@ -52,9 +49,6 @@ export function ProductosScanner() {
     supabase
       .rpc('ingreso_puede_editar_productos')
       .then(({ data }) => setPuedeEditar(data === true))
-    supabase
-      .rpc('ingreso_puede_cargar_facturas')
-      .then(({ data }) => setPuedeFacturas(data === true))
   }, [])
 
   const runSearch = useCallback(async () => {
@@ -138,11 +132,6 @@ export function ProductosScanner() {
       <div className="section-header">
         <h2>Productos</h2>
         <div className="table-controls">
-          {puedeFacturas && (
-            <button className="btn btn-primary btn-small" onClick={() => setVerFactura(true)}>
-              🧾 Cargar factura
-            </button>
-          )}
           {/* Merma y gasto operativo son para cualquier trabajador, aunque no tenga permiso de editar precios/stock. */}
           <Merma tipo="merma" />
           <Merma tipo="gasto_operativo" />
@@ -329,7 +318,6 @@ export function ProductosScanner() {
           )}
         </tbody>
       </table>
-      {verFactura && <FacturaStock onCerrar={() => setVerFactura(false)} onListo={() => runSearch()} />}
       <p className="subtitle">
         Precio: el precio de venta al público (por kilo en los productos por peso). Stock: unidades disponibles
         (gramos en los productos por peso).

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { formatCLP } from '../lib/payroll'
 import { formatGramos } from '../lib/peso'
@@ -53,7 +53,6 @@ export function EstadisticasAdmin() {
   const [errorIA, setErrorIA] = useState<string | null>(null)
   const [destacados, setDestacados] = useState<Record<string, boolean>>({})
   const [fijandoId, setFijandoId] = useState<string | null>(null)
-  const yaPidioAnalisis = useRef(false)
 
   const load = useCallback(async () => {
     try {
@@ -113,14 +112,6 @@ export function EstadisticasAdmin() {
       setCargandoIA(false)
     }
   }
-
-  // Al desbloquearse (100+ ventas), pide sola un primer analisis, sin que el admin tenga que preguntar nada.
-  useEffect(() => {
-    if (!datos || datos.total_ventas < VENTAS_PARA_ESTADISTICAS || yaPidioAnalisis.current) return
-    yaPidioAnalisis.current = true
-    preguntarIA('')
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [datos])
 
   // Se actualiza sola: cualquier pedido nuevo, entregado o cancelado recalcula las estadisticas.
   useEffect(() => {
@@ -268,7 +259,8 @@ export function EstadisticasAdmin() {
       <div className="estad-bloque estad-ia-bloque">
         <h3>🤖 Asistente de datos (IA)</h3>
         <p className="subtitle">
-          Analiza estas mismas cifras y te puede responder preguntas sobre tu negocio, en lenguaje natural.
+          Analiza estas mismas cifras y te puede responder preguntas sobre tu negocio, en lenguaje natural. Solo
+          consulta a la IA cuando tú lo pides (máximo 5 consultas al día entre este asistente y BotsitoMarket).
         </p>
         <button
           type="button"
@@ -276,7 +268,7 @@ export function EstadisticasAdmin() {
           disabled={cargandoIA}
           onClick={() => preguntarIA('')}
         >
-          {cargandoIA ? 'Analizando...' : '🔍 Analizar todo de nuevo'}
+          {cargandoIA ? 'Analizando...' : historialIA.length ? '🔍 Analizar todo de nuevo' : '🔍 Pedir análisis'}
         </button>
         <div className="estad-ia-chat">
           {historialIA.map((h, i) => (

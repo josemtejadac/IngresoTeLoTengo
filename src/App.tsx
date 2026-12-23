@@ -5,6 +5,8 @@ import { Home } from './routes/Home'
 import { Login } from './routes/Login'
 import { MarcaAgua } from './components/MarcaAgua'
 import './App.css'
+import '@fontsource-variable/plus-jakarta-sans/wght.css'
+import './temaPersonal.css'
 
 // Cada ruta se baja aparte: asi un trabajador que solo marca entrada no descarga el panel de
 // admin (con jsPDF, xlsx, html2canvas) ni la tienda, y el cliente de la tienda no descarga los

@@ -1,4 +1,5 @@
 import { Logo } from '../components/Logo'
+import { Icono } from '../components/Icono'
 
 interface HomeProps {
   onIngreso: () => void
@@ -7,22 +8,24 @@ interface HomeProps {
 export function Home({ onIngreso }: HomeProps) {
   return (
     <div className="page-center">
-      <div className="card login-form">
+      <div className="card login-form portada">
         <div className="login-brand">
           <Logo size={80} />
           <h1>Te Lo Tengo Market</h1>
+          <p className="portada-lema">Tu almacén dentro del condominio</p>
         </div>
-        <p className="subtitle" style={{ textAlign: 'center' }}>
-          ¿Qué quieres hacer?
-        </p>
+        <p className="subtitle portada-pregunta">¿Qué quieres hacer?</p>
         <button className="btn btn-primary" onClick={onIngreso}>
-          Ingreso trabajadores
+          <Icono nombre="persona" />
+          <span>Ingreso trabajadores</span>
         </button>
         <a className="btn btn-secondary" href="/tienda">
-          Tienda
+          <Icono nombre="tienda" />
+          <span>Tienda</span>
         </a>
         <a className="btn btn-web" href="/web">
-          🌐 Página web
+          <Icono nombre="web" />
+          <span>Página web</span>
         </a>
       </div>
     </div>

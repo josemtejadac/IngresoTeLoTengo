@@ -12,6 +12,8 @@ import { ReporteLimpieza } from '../../components/ReporteLimpieza'
 import { AlertaPedidosNuevos } from '../../components/AlertaPedidosNuevos'
 import { MesActual } from '../../components/MesActual'
 import { NotificacionesPush } from '../../components/NotificacionesPush'
+import { Icono } from '../../components/Icono'
+import { EstadoTurno } from '../../components/EstadoTurno'
 import { HistorialPagos } from '../../components/HistorialPagos'
 import { PedidosTienda } from '../../components/PedidosTienda'
 import { VentasOnlineDia } from '../../components/VentasOnlineDia'
@@ -88,6 +90,12 @@ function currentDateValue() {
 function currentMonthValue() {
   const now = new Date()
   return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`
+}
+
+/** "Martes, 22 de diciembre" (para el encabezado). */
+function fechaDeHoy(): string {
+  const t = new Date().toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' })
+  return t.charAt(0).toUpperCase() + t.slice(1)
 }
 
 export function WorkerDashboard({ profile }: WorkerDashboardProps) {
@@ -537,21 +545,25 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
 
   return (
     <div className="page">
-      <MesActual />
-      <header className="page-header">
+      <header className="page-header cabecera">
+        <div className="cabecera-arriba">
+          <MesActual />
+          <button className="btn btn-secondary cabecera-salir" onClick={() => supabase.auth.signOut()}>
+            <Icono nombre="salida" />
+            Cerrar sesión
+          </button>
+        </div>
         <div className="brand-row">
           <Logo size={48} />
           <div>
             <h1>Hola, {profile.full_name}</h1>
-            <p className="subtitle">Registra tu entrada, colación o salida</p>
+            <p className="subtitle">{fechaDeHoy()}</p>
           </div>
         </div>
-        <div className="table-controls">
+        <div className="cabecera-avisos">
           <NotificacionesPush />
-          <button className="btn btn-secondary" onClick={() => supabase.auth.signOut()}>
-            Cerrar sesión
-          </button>
         </div>
+        <EstadoTurno ultimo={lastRecord} />
       </header>
 
       <nav className="tab-nav">
@@ -559,18 +571,21 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
           className={activeTab === 'inicio' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('inicio')}
         >
+          <Icono nombre="inicio" />
           Inicio
         </button>
         <button
           className={activeTab === 'productos' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('productos')}
         >
+          <Icono nombre="productos" />
           Productos
         </button>
         <button
           className={activeTab === 'pedidos' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('pedidos')}
         >
+          <Icono nombre="pedidos" />
           Pedidos
           {pedidosPendientes > 0 && <span className="tab-badge">{pedidosPendientes}</span>}
         </button>
@@ -578,29 +593,33 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
           className={activeTab === 'arqueo' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('arqueo')}
         >
+          <Icono nombre="arqueo" />
           Arqueo
         </button>
         <button
           className={activeTab === 'pendientes' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('pendientes')}
         >
+          <Icono nombre="pendientes" />
           Pendientes
         </button>
         <button
           className={activeTab === 'limpieza' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('limpieza')}
         >
+          <Icono nombre="limpieza" />
           Limpieza
         </button>
         <button
           className={activeTab === 'historial' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('historial')}
         >
+          <Icono nombre="historial" />
           Historial
         </button>
       </nav>
 
-      <div className="action-row">
+      <div className="action-row acciones-marcar">
         <button
           className="btn btn-primary"
           disabled={!canRegisterEntrada || busy}
@@ -610,6 +629,7 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
             setShowCamera(true)
           }}
         >
+          <Icono nombre="entrada" />
           Registrar entrada
         </button>
         <button
@@ -620,6 +640,7 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
             registrarSimple('ingreso_colacion')
           }}
         >
+          <Icono nombre="cafe" />
           Ingreso colación
         </button>
         <button
@@ -630,6 +651,7 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
             registrarSimple('salida_colacion')
           }}
         >
+          <Icono nombre="volver" />
           Salida colación
         </button>
         <button
@@ -641,6 +663,7 @@ export function WorkerDashboard({ profile }: WorkerDashboardProps) {
             setShowCamera(true)
           }}
         >
+          <Icono nombre="salida" />
           Registrar salida
         </button>
       </div>

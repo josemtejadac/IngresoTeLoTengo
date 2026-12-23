@@ -19,6 +19,7 @@ import { PedidosTienda } from '../../components/PedidosTienda'
 import { HorarioTiendaAdmin } from '../../components/HorarioTiendaAdmin'
 import { VentasOnlineDia } from '../../components/VentasOnlineDia'
 import { MesActual } from '../../components/MesActual'
+import { Icono } from '../../components/Icono'
 import { NotificacionesPush } from '../../components/NotificacionesPush'
 import { downloadMonthlyHoursPdf } from '../../lib/monthlyReport'
 import { formatCLP } from '../../lib/payroll'
@@ -153,6 +154,21 @@ const TYPE_LABELS: Record<Attendance['type'], string> = {
   salida: 'Salida',
   ingreso_colacion: 'Ingreso colación',
   salida_colacion: 'Salida colación',
+}
+
+const COLORES_AVATAR = ['#059669', '#d97706', '#0284c7', '#7c3aed', '#e11d48', '#0d9488']
+const colorAvatar = (i: number) => COLORES_AVATAR[i % COLORES_AVATAR.length]
+
+/** Estado de cada trabajador en la lista (segun su ultima marca). Solo se muestra. */
+function textoEstado(tipo: Attendance['type'] | undefined): string {
+  if (tipo === 'entrada' || tipo === 'salida_colacion') return 'En turno'
+  if (tipo === 'ingreso_colacion') return 'En colación'
+  return 'Fuera de turno'
+}
+function claseEstado(tipo: Attendance['type'] | undefined): string {
+  if (tipo === 'entrada' || tipo === 'salida_colacion') return 'en-turno'
+  if (tipo === 'ingreso_colacion') return 'en-colacion'
+  return 'fuera'
 }
 
 export function AdminDashboard({ profile }: AdminDashboardProps) {
@@ -944,20 +960,23 @@ export function AdminDashboard({ profile }: AdminDashboardProps) {
 
   return (
     <div className="page">
-      <MesActual />
-      <header className="page-header">
+      <header className="page-header cabecera">
+        <div className="cabecera-arriba">
+          <MesActual />
+          <button className="btn btn-secondary cabecera-salir" onClick={() => supabase.auth.signOut()}>
+            <Icono nombre="salida" />
+            Cerrar sesión
+          </button>
+        </div>
         <div className="brand-row">
           <Logo size={48} />
           <div>
-            <h1>Panel de administración</h1>
-            <p className="subtitle">Hola, {profile.full_name} (Administrador)</p>
+            <h1>Hola, {profile.full_name}</h1>
+            <p className="subtitle">Panel de administración</p>
           </div>
         </div>
-        <div className="table-controls">
+        <div className="cabecera-avisos">
           <NotificacionesPush />
-          <button className="btn btn-secondary" onClick={() => supabase.auth.signOut()}>
-            Cerrar sesión
-          </button>
         </div>
       </header>
 
@@ -966,24 +985,28 @@ export function AdminDashboard({ profile }: AdminDashboardProps) {
           className={activeTab === 'trabajadores' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('trabajadores')}
         >
+          <Icono nombre="trabajadores" />
           Info trabajadores
         </button>
         <button
           className={activeTab === 'reportes' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('reportes')}
         >
+          <Icono nombre="reportes" />
           Reportes
         </button>
         <button
           className={activeTab === 'ventas' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('ventas')}
         >
+          <Icono nombre="ventas" />
           Ventas
         </button>
         <button
           className={activeTab === 'pedidos' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('pedidos')}
         >
+          <Icono nombre="pedidos" />
           Pedidos
           {pedidosPendientes > 0 && <span className="tab-badge">{pedidosPendientes}</span>}
         </button>
@@ -991,36 +1014,42 @@ export function AdminDashboard({ profile }: AdminDashboardProps) {
           className={activeTab === 'pendientes' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('pendientes')}
         >
+          <Icono nombre="pendientes" />
           Pendientes
         </button>
         <button
           className={activeTab === 'inventario' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('inventario')}
         >
+          <Icono nombre="inventario" />
           Inventario
         </button>
         <button
           className={activeTab === 'limpieza' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('limpieza')}
         >
+          <Icono nombre="limpieza" />
           Limpieza
         </button>
         <button
           className={activeTab === 'registros' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('registros')}
         >
+          <Icono nombre="registros" />
           Registros
         </button>
         <button
           className={activeTab === 'estadisticas' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('estadisticas')}
         >
+          <Icono nombre="estadisticas" />
           Estadísticas
         </button>
         <button
           className={activeTab === 'cupones' ? 'tab-btn active' : 'tab-btn'}
           onClick={() => setActiveTab('cupones')}
         >
+          <Icono nombre="cupones" />
           Cupones
         </button>
       </nav>
@@ -1064,8 +1093,8 @@ export function AdminDashboard({ profile }: AdminDashboardProps) {
         )}
 
         <ul className="worker-list">
-          {workers.map((w) => (
-            <li key={w.id} className="worker-list-item">
+          {workers.map((w, i) => (
+            <li key={w.id} className={editingId === w.id ? 'worker-list-item' : 'worker-list-item worker-fila'}>
               {editingId === w.id ? (
                 <>
                   <input
@@ -1082,32 +1111,42 @@ export function AdminDashboard({ profile }: AdminDashboardProps) {
                 </>
               ) : (
                 <>
-                  <span>{w.full_name}</span>
+                  <span className="avatar-inicial" style={{ background: colorAvatar(i) }} aria-hidden="true">
+                    {w.full_name.trim().charAt(0).toUpperCase() || '?'}
+                  </span>
+                  <span className="worker-nombre">
+                    {w.full_name}
+                    <small className={`worker-estado ${claseEstado(lastStatuses[w.id])}`}>
+                      {textoEstado(lastStatuses[w.id])}
+                    </small>
+                  </span>
                   <button className="btn-link" onClick={() => startEditing(w)}>
                     Editar
                   </button>
-                  <button
-                    className="btn btn-secondary btn-small"
-                    disabled={
-                      lastStatuses[w.id] === undefined ||
-                      lastStatuses[w.id] === 'salida' ||
-                      salidaBusyId === w.id
-                    }
-                    onClick={() => marcarSalidaManual(w.id)}
-                    title="Usar solo si el trabajador olvidó marcar su salida"
-                  >
-                    {salidaBusyId === w.id ? 'Marcando...' : 'Marcar salida'}
-                  </button>
-                  <button
-                    className="btn btn-secondary btn-small"
-                    onClick={() => {
-                      setTiempoWorker(w)
-                      setTiempoError(null)
-                    }}
-                    title="Evita que el sistema cierre la salida automática a la hora del horario"
-                  >
-                    + Tiempo{extensiones[w.id] ? ` (${extensiones[w.id]} min hoy)` : ''}
-                  </button>
+                  <div className="worker-acciones">
+                    <button
+                      className="btn btn-secondary btn-small"
+                      disabled={
+                        lastStatuses[w.id] === undefined ||
+                        lastStatuses[w.id] === 'salida' ||
+                        salidaBusyId === w.id
+                      }
+                      onClick={() => marcarSalidaManual(w.id)}
+                      title="Usar solo si el trabajador olvidó marcar su salida"
+                    >
+                      {salidaBusyId === w.id ? 'Marcando...' : 'Marcar salida'}
+                    </button>
+                    <button
+                      className="btn btn-secondary btn-small"
+                      onClick={() => {
+                        setTiempoWorker(w)
+                        setTiempoError(null)
+                      }}
+                      title="Evita que el sistema cierre la salida automática a la hora del horario"
+                    >
+                      + Tiempo{extensiones[w.id] ? ` (${extensiones[w.id]} min hoy)` : ''}
+                    </button>
+                  </div>
                 </>
               )}
             </li>

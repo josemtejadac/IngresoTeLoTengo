@@ -1,0 +1,1129 @@
+/* =====================================================================================
+   Diseño de la app del personal (portada, ingreso, panel del trabajador y del admin).
+   Todo va dentro de "body.app-interna" (se pone en main.tsx): la tienda (/tienda) y la
+   pagina web (/web) NO llevan esa clase, asi que se ven igual que siempre.
+   Solo cambia como se ve: ningun boton cambia lo que hace.
+   ===================================================================================== */
+
+.app-interna {
+  --v-950: #03241a;
+  --v-900: #053b2a;
+  --v-800: #065f46;
+  --v-700: #047857;
+  --v-600: #059669;
+  --v-500: #10b981;
+  --v-200: #a7f3d0;
+  --v-100: #d1fae5;
+  --v-50: #ecfdf5;
+  --ambar: #f59e0b;
+  --ambar-claro: #fef3c7;
+  --rojo: #e11d48;
+  --tinta: #0c1f18;
+  --gris: #5f7068;
+  --gris-claro: #8a9a92;
+  --borde: #e2ebe6;
+  --fondo: #f2f6f4;
+  --sombra: 0 1px 2px rgba(12, 31, 24, 0.04), 0 10px 28px -14px rgba(12, 31, 24, 0.18);
+
+  font-family: 'Plus Jakarta Sans Variable', system-ui, 'Segoe UI', Roboto, sans-serif;
+  color: var(--tinta);
+  background:
+    radial-gradient(900px 420px at 50% -180px, rgba(16, 185, 129, 0.16), transparent 70%),
+    var(--fondo);
+  -webkit-font-smoothing: antialiased;
+  /* "clip" en vez de "hidden": igual no deja que nada se salga a lo ancho, pero permite que las
+     pestañas queden pegadas arriba al bajar (con "hidden" lo pegado no funciona). */
+  overflow-x: hidden;
+  overflow-x: clip;
+}
+
+.app-interna h1,
+.app-interna h2,
+.app-interna h3 {
+  letter-spacing: -0.02em;
+}
+
+.app-interna h2 {
+  font-size: 1.15rem;
+  font-weight: 800;
+}
+
+.app-interna .subtitle {
+  color: var(--gris);
+}
+
+/* ---------- Tarjetas ---------- */
+.app-interna .card {
+  border-color: var(--borde);
+  border-radius: 20px;
+  padding: 18px;
+  margin-bottom: 14px;
+  box-shadow: var(--sombra);
+}
+
+/* ---------- Botones ---------- */
+.app-interna .btn {
+  border-radius: 12px;
+  font-weight: 700;
+  transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.12s ease;
+}
+
+.app-interna .btn:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.app-interna .btn-primary {
+  background: linear-gradient(135deg, var(--v-600), var(--v-700));
+  color: #fff;
+  box-shadow: 0 6px 16px -8px rgba(4, 120, 87, 0.7);
+}
+
+.app-interna .btn-secondary {
+  background: #edf3f0;
+  color: #1d3a2f;
+}
+
+.app-interna .btn-small {
+  border-radius: 10px;
+}
+
+.app-interna .btn-danger {
+  background: var(--rojo);
+}
+
+.app-interna .btn-link {
+  background: var(--v-50);
+  border-color: var(--v-200);
+  color: var(--v-700);
+}
+
+.app-interna .btn-link:hover:not(:disabled) {
+  background: var(--v-100);
+  border-color: #6ee7b7;
+}
+
+.app-interna .btn-link.btn-quitar {
+  background: #fff1f3;
+  border-color: #fecdd6;
+  color: var(--rojo);
+}
+
+/* Campos de texto: mismo tamaño de siempre, solo borde y foco nuevos (las casillas no cambian). */
+.app-interna input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']),
+.app-interna select,
+.app-interna textarea {
+  border-color: #d5e1db;
+  border-radius: 10px;
+}
+
+.app-interna input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']):focus,
+.app-interna select:focus,
+.app-interna textarea:focus {
+  outline: none;
+  border-color: var(--v-500);
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
+}
+
+.app-interna input[type='checkbox'],
+.app-interna input[type='radio'] {
+  accent-color: var(--v-600);
+}
+
+/* ---------- Portada, ingreso y pantallas de carga (fondo verde) ---------- */
+.app-interna .page-center {
+  background:
+    radial-gradient(520px 380px at 90% -5%, rgba(52, 211, 153, 0.35), transparent 70%),
+    radial-gradient(480px 420px at -10% 105%, rgba(245, 158, 11, 0.22), transparent 70%),
+    linear-gradient(160deg, var(--v-900) 0%, var(--v-800) 55%, var(--v-700) 100%);
+  padding: 24px 20px;
+}
+
+.app-interna .page-center > p {
+  color: #ecfdf5;
+  font-weight: 600;
+}
+
+.app-interna .page-center > .error-text {
+  background: #fff;
+  color: var(--rojo);
+  padding: 10px 14px;
+  border-radius: 12px;
+}
+
+.app-interna .login-brand h1 {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.app-interna .page-center .logo-img {
+  border-radius: 22px;
+  box-shadow: 0 14px 34px -10px rgba(0, 0, 0, 0.45);
+}
+
+/* Ingreso (elegir nombre y contraseña): hoja blanca sobre el verde. */
+.app-interna .login-form:not(.portada) {
+  border: none;
+  border-radius: 26px;
+  padding: 26px 22px;
+  box-shadow: 0 30px 60px -24px rgba(0, 0, 0, 0.55);
+  gap: 14px;
+}
+
+.app-interna .login-form:not(.portada) .btn {
+  min-height: 52px;
+  border-radius: 14px;
+  font-size: 1rem;
+}
+
+.app-interna .login-form:not(.portada) input:not([type='checkbox']),
+.app-interna .login-form:not(.portada) select {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f8fbf9;
+}
+
+/* Portada: sin caja blanca, todo sobre el verde. */
+.app-interna .login-form.portada {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  max-width: 380px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  padding: 0;
+}
+
+.app-interna .portada .login-brand {
+  grid-column: 1 / -1;
+  gap: 8px;
+}
+
+.app-interna .portada .login-brand h1 {
+  color: #fff;
+  font-size: 1.75rem;
+}
+
+.app-interna .portada-lema {
+  color: rgba(236, 253, 245, 0.75);
+  font-size: 0.92rem;
+  margin: -2px 0 0;
+  text-align: center;
+}
+
+.app-interna .portada-pregunta {
+  grid-column: 1 / -1;
+  color: rgba(236, 253, 245, 0.8);
+  text-align: center;
+  font-size: 0.95rem;
+  margin: 18px 0 2px;
+}
+
+.app-interna .portada .btn {
+  min-height: 64px;
+  border-radius: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font-size: 1rem;
+}
+
+.app-interna .portada .btn .icono {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.app-interna .portada .btn-primary {
+  grid-column: 1 / -1;
+  min-height: 70px;
+  background: #fff;
+  color: var(--v-800);
+  font-size: 1.05rem;
+  box-shadow: 0 16px 34px -14px rgba(0, 0, 0, 0.55);
+}
+
+.app-interna .portada .btn-secondary,
+.app-interna .portada .btn-web {
+  flex-direction: column;
+  gap: 6px;
+  min-height: 96px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #fff;
+  box-shadow: none;
+}
+
+.app-interna .portada .btn-secondary .icono,
+.app-interna .portada .btn-web .icono {
+  width: 30px;
+  height: 30px;
+}
+
+/* ---------- Paneles: pagina y encabezado verde ---------- */
+.app-interna .page {
+  max-width: 1080px;
+  padding: 14px 14px 32px;
+}
+
+.app-interna .page-header.cabecera {
+  position: relative;
+  overflow: hidden;
+  display: block;
+  margin-bottom: 14px;
+  padding: 16px 18px 20px;
+  border-radius: 26px;
+  color: #fff;
+  background:
+    radial-gradient(260px 200px at 100% 0%, rgba(110, 231, 183, 0.35), transparent 70%),
+    radial-gradient(240px 180px at 0% 120%, rgba(245, 158, 11, 0.25), transparent 70%),
+    linear-gradient(140deg, var(--v-900) 0%, var(--v-800) 50%, var(--v-700) 100%);
+  box-shadow: 0 22px 44px -22px rgba(4, 95, 70, 0.75);
+}
+
+.app-interna .cabecera-arriba {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* El mes va como etiqueta dentro del encabezado. */
+.app-interna .cabecera .mes-actual {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.13);
+  color: #ecfdf5;
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+}
+
+.app-interna .cabecera-salir {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 13px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.13);
+  color: #fff;
+  font-size: 0.8rem;
+  box-shadow: none;
+  white-space: nowrap;
+}
+
+.app-interna .cabecera-salir:hover {
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.app-interna .cabecera-salir .icono {
+  width: 15px;
+  height: 15px;
+}
+
+.app-interna .cabecera .brand-row {
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.app-interna .cabecera .logo-img {
+  border-radius: 16px;
+  box-shadow: 0 8px 18px -8px rgba(0, 0, 0, 0.5);
+}
+
+.app-interna .cabecera h1 {
+  color: #fff;
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+}
+
+.app-interna .cabecera .brand-row .subtitle {
+  color: rgba(236, 253, 245, 0.8);
+  font-size: 0.88rem;
+}
+
+/* Boton de notificaciones dentro del encabezado. */
+.app-interna .cabecera-avisos {
+  margin-top: 14px;
+}
+
+.app-interna .cabecera-avisos:empty {
+  display: none;
+}
+
+.app-interna .cabecera-avisos .notif-push {
+  align-items: stretch;
+}
+
+.app-interna .cabecera-avisos .btn {
+  border-radius: 14px;
+  box-shadow: none;
+}
+
+.app-interna .cabecera-avisos .btn-primary {
+  align-self: flex-start;
+  background: rgba(255, 255, 255, 0.13);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: #fff;
+}
+
+/* Si las notificaciones estan apagadas, el aviso se tiene que ver si o si. */
+.app-interna .cabecera-avisos .notif-alerta {
+  width: 100%;
+  padding: 11px 14px;
+  background: #fff;
+  color: var(--rojo);
+  font-size: 0.88rem;
+  font-weight: 800;
+  border: 2px solid #fecdd6;
+  white-space: normal;
+}
+
+.app-interna .cabecera-avisos .notif-bloqueadas {
+  display: block;
+  color: #fde68a;
+  font-weight: 600;
+}
+
+.app-interna .cabecera-avisos .error-text {
+  color: #fecdd6;
+  margin-top: 6px;
+}
+
+/* Franja "En turno desde las 08:27" del trabajador. */
+.app-interna .estado-turno {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.1);
+  color: #ecfdf5;
+  font-size: 0.86rem;
+}
+
+.app-interna .estado-turno b {
+  color: #fff;
+}
+
+.app-interna .estado-turno-punto {
+  width: 10px;
+  height: 10px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #94a3b8;
+  box-shadow: 0 0 0 4px rgba(148, 163, 184, 0.25);
+}
+
+.app-interna .estado-turno.en-turno .estado-turno-punto {
+  background: #34d399;
+  box-shadow: 0 0 0 4px rgba(52, 211, 153, 0.25);
+}
+
+.app-interna .estado-turno.en-colacion .estado-turno-punto {
+  background: #fbbf24;
+  box-shadow: 0 0 0 4px rgba(251, 191, 36, 0.25);
+}
+
+.app-interna .estado-turno-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.app-interna .estado-turno-reloj {
+  white-space: nowrap;
+  font-weight: 800;
+  font-size: 0.95rem;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Pestañas ---------- */
+.app-interna .tab-nav {
+  position: sticky;
+  top: 8px;
+  z-index: 35;
+  gap: 4px;
+  margin-bottom: 14px;
+  padding: 6px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: var(--sombra);
+  scrollbar-width: none;
+}
+
+.app-interna .tab-nav::-webkit-scrollbar {
+  display: none;
+}
+
+.app-interna .tab-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 13px;
+  border-radius: 13px;
+  color: var(--gris);
+  font-weight: 700;
+  font-size: 0.86rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-interna .tab-btn:hover:not(.active) {
+  background: var(--fondo);
+  color: var(--tinta);
+}
+
+.app-interna .tab-btn .icono {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.app-interna .tab-btn.active {
+  background: linear-gradient(135deg, var(--v-600), var(--v-700));
+  color: #fff;
+  box-shadow: 0 6px 14px -8px rgba(4, 120, 87, 0.8);
+}
+
+.app-interna .tab-badge {
+  margin-top: 0 !important;
+  background: var(--ambar);
+  color: #3b2300;
+  font-weight: 800;
+}
+
+/* ---------- Botones de marcar entrada / colacion / salida (trabajador) ---------- */
+.app-interna .acciones-marcar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+
+.app-interna .acciones-marcar .btn {
+  min-height: 86px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 13px 14px;
+  border-radius: 20px;
+  border: 1px solid transparent;
+  font-size: 0.92rem;
+  text-align: left;
+  box-shadow: var(--sombra);
+}
+
+.app-interna .acciones-marcar .btn .icono {
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.app-interna .acciones-marcar .btn-primary {
+  background: linear-gradient(135deg, var(--v-500), var(--v-700));
+}
+
+.app-interna .acciones-marcar .btn-secondary {
+  background: #fff;
+  border-color: #fde7b0;
+  color: #5a3a00;
+}
+
+.app-interna .acciones-marcar .btn-secondary .icono {
+  background: var(--ambar-claro);
+  color: #b45309;
+}
+
+.app-interna .acciones-marcar .btn-danger {
+  background: #fff;
+  border-color: #fecdd6;
+  color: var(--rojo);
+}
+
+.app-interna .acciones-marcar .btn-danger .icono {
+  background: #ffe4e9;
+  color: var(--rojo);
+}
+
+.app-interna .acciones-marcar .btn:disabled {
+  opacity: 1;
+  background: #eef2f0;
+  border-color: #e3e9e6;
+  color: #9aa8a1;
+  box-shadow: none;
+}
+
+.app-interna .acciones-marcar .btn:disabled .icono {
+  background: #e2e8e5;
+  color: #9aa8a1;
+}
+
+/* ---------- Mi sueldo: tarjeta destacada ---------- */
+.app-interna .card.pay-card {
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  border: none;
+  color: #e9fbf3;
+  background:
+    radial-gradient(240px 160px at 110% -10%, rgba(245, 158, 11, 0.35), transparent 70%),
+    linear-gradient(150deg, #0b3d2e 0%, #075e45 100%);
+  box-shadow: 0 24px 44px -24px rgba(4, 95, 70, 0.8);
+}
+
+.app-interna .card.pay-card h2 {
+  order: -3;
+  color: rgba(236, 253, 245, 0.75);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.app-interna .card.pay-card .pay-total {
+  order: -2;
+  margin: 4px 0 12px;
+  padding: 0;
+  border: none;
+  font-size: 0.85rem;
+  color: rgba(236, 253, 245, 0.75);
+}
+
+.app-interna .card.pay-card .pay-total strong {
+  display: block;
+  margin-top: 4px;
+  color: #fff;
+  font-size: 2.5rem;
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.app-interna .card.pay-card p {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  font-size: 0.88rem;
+}
+
+.app-interna .card.pay-card p strong {
+  color: #fff;
+}
+
+.app-interna .card.pay-card .subtitle {
+  color: rgba(236, 253, 245, 0.72);
+}
+
+.app-interna .card.pay-card .subtitle strong {
+  color: #fcd34d;
+}
+
+.app-interna .card.pay-card .pay-falta,
+.app-interna .card.pay-card .pay-falta strong {
+  color: #fecdd3;
+}
+
+.app-interna .card.pay-card .falta-dia {
+  background: rgba(225, 29, 72, 0.25);
+  color: #fff;
+}
+
+.app-interna .card.pay-card .bonus-week {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: transparent;
+  color: #d1fae5;
+}
+
+.app-interna .card.pay-card .bonus-week.earned {
+  background: #fcd34d;
+  color: #422006;
+}
+
+/* ---------- Pedidos ---------- */
+.app-interna .filtro-pago {
+  gap: 6px;
+}
+
+.app-interna .filtro-pago .btn {
+  padding: 7px 12px;
+  border: 1px solid var(--borde);
+  border-radius: 999px;
+  background: #fff;
+  color: #33503f;
+  box-shadow: none;
+  font-size: 0.82rem;
+}
+
+.app-interna .filtro-pago .btn-primary {
+  background: var(--v-900);
+  border-color: var(--v-900);
+  color: #fff;
+}
+
+.app-interna .filtro-torre-etiqueta {
+  color: var(--gris);
+  font-weight: 700;
+}
+
+.app-interna .pedidos-resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 4px 0 12px;
+  max-width: 640px;
+}
+
+.app-interna .pedidos-resumen > div {
+  min-width: 0;
+  padding: 10px 11px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: var(--fondo);
+}
+
+.app-interna .pedidos-resumen span {
+  display: block;
+  color: var(--gris);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.app-interna .pedidos-resumen b {
+  display: block;
+  margin-top: 2px;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.app-interna .pedidos-resumen .pedidos-resumen-alerta b {
+  color: #b45309;
+}
+
+.app-interna .pedidos-grid {
+  gap: 12px;
+}
+
+.app-interna .pedido-compacto {
+  position: relative;
+  overflow: hidden;
+  padding: 14px 14px 12px 18px;
+  border-color: var(--borde);
+  border-radius: 20px;
+  font-size: 0.88rem;
+  box-shadow: var(--sombra);
+}
+
+/* Franja de color a la izquierda: ambar = falta cobrar, verde = ya pagado. */
+.app-interna .pedido-compacto::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 5px;
+  background: var(--ambar);
+}
+
+.app-interna .pedido-compacto.pedido-pagado::before {
+  background: var(--v-500);
+}
+
+.app-interna .pedido-fila-top {
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.app-interna .pedido-cliente {
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+
+.app-interna .pedido-total {
+  padding: 4px 11px;
+  border: 1px solid var(--v-200);
+  border-radius: 999px;
+  background: var(--v-50);
+  color: var(--v-800);
+  font-size: 1rem;
+  font-weight: 800;
+}
+
+.app-interna .pedido-compacto .pedido-direccion {
+  display: inline-block;
+  margin: 4px 0;
+  padding: 4px 10px;
+  border-radius: 10px;
+  background: var(--tinta);
+  color: #fff;
+  font-size: 0.8rem;
+}
+
+.app-interna .pedido-compacto .pedido-direccion strong {
+  color: #6ee7b7;
+}
+
+.app-interna .pedido-compacto .pedido-hora {
+  color: var(--gris);
+  font-size: 0.8rem;
+}
+
+.app-interna .pago-con-aviso {
+  font-weight: 700;
+}
+
+.app-interna .btn-detalle {
+  width: 100%;
+  margin: 8px 0 2px;
+  padding: 9px 12px;
+  border: 1px dashed #cfdcd5;
+  border-radius: 14px;
+  background: var(--fondo);
+  color: #29483b;
+  font-weight: 700;
+  text-align: left;
+}
+
+.app-interna .pedido-detalle {
+  margin-top: 6px;
+  padding: 8px 10px;
+  border: 1px solid var(--borde);
+  border-radius: 16px;
+  background: #fbfdfc;
+}
+
+.app-interna .pedido-detalle-foto {
+  border-radius: 12px;
+}
+
+/* Telefono del cliente: boton "Llamar". */
+.app-interna .pedido-contacto {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin: 2px 0 8px;
+  font-size: 0.8rem;
+}
+
+.app-interna .btn-llamar {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 8px 14px 8px 11px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--v-600), var(--v-700));
+  color: #fff;
+  font-size: 0.86rem;
+  font-weight: 700;
+  text-decoration: none;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 6px 14px -8px rgba(4, 120, 87, 0.8);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-interna .btn-llamar:active {
+  transform: scale(0.97);
+}
+
+.app-interna .btn-llamar .icono {
+  width: 16px;
+  height: 16px;
+}
+
+.app-interna .btn-llamar small {
+  font-size: 0.8rem;
+  font-weight: 600;
+  opacity: 0.9;
+}
+
+.app-interna .chip-cambiar {
+  background: var(--v-50);
+  border-color: var(--v-200);
+  color: var(--v-700);
+}
+
+/* Botones de cada pedido: dos columnas parejas, y el metodo de pago como selector. */
+.app-interna .pedido-acciones {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.app-interna .pedido-acciones .btn-small {
+  padding: 10px;
+  border-radius: 12px;
+  font-size: 0.82rem;
+}
+
+.app-interna .pedido-acciones .btn-danger-outline {
+  margin-left: 0;
+}
+
+.app-interna .pedido-acciones > .btn-primary:first-child {
+  background: linear-gradient(135deg, #22c55e, var(--v-700));
+}
+
+.app-interna .pedido-acciones .metodo-cambiar {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  padding: 4px;
+  border-radius: 14px;
+  background: #eef3f0;
+}
+
+.app-interna .pedido-acciones .metodo-cambiar > .btn {
+  flex: 1 1 auto;
+  padding: 7px 6px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--gris);
+  box-shadow: none;
+  font-size: 0.76rem;
+}
+
+.app-interna .pedido-acciones .metodo-cambiar > .btn-primary {
+  background: #fff;
+  color: var(--v-800);
+  box-shadow: 0 2px 8px -2px rgba(12, 31, 24, 0.25);
+}
+
+.app-interna .pedido-acciones .metodo-cambiar > :not(.btn) {
+  flex-basis: 100%;
+}
+
+/* Aviso de pedido nuevo (arriba). */
+.app-interna .alerta-pedidos {
+  padding: 12px 12px 12px 14px;
+  border: 1px solid rgba(110, 231, 183, 0.35);
+  border-radius: 20px;
+  background: linear-gradient(135deg, #0c1f18, #064e3b);
+  box-shadow: 0 24px 50px -16px rgba(0, 0, 0, 0.55);
+}
+
+.app-interna .alerta-pedidos .btn-primary {
+  background: #34d399;
+  color: #04261b;
+  border-radius: 12px;
+  box-shadow: none;
+}
+
+/* ---------- Lista de trabajadores (admin) ---------- */
+.app-interna .worker-list {
+  gap: 8px;
+}
+
+.app-interna .worker-list-item.worker-fila {
+  display: grid;
+  grid-template-columns: 42px minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--borde);
+  border-radius: 18px;
+  background: #fbfdfc;
+}
+
+.app-interna .worker-fila .avatar-inicial {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  flex: none;
+  min-width: 0;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: #fff;
+  font-size: 1.05rem;
+  font-weight: 800;
+}
+
+.app-interna .worker-fila .worker-nombre {
+  grid-column: 2;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.app-interna .worker-fila > .btn-link {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.app-interna .worker-acciones {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.app-interna .worker-estado {
+  display: block;
+  margin-top: 1px;
+  color: var(--gris-claro);
+  font-size: 0.74rem;
+  font-weight: 700;
+}
+
+.app-interna .worker-estado.en-turno {
+  color: var(--v-600);
+}
+
+.app-interna .worker-estado.en-colacion {
+  color: #b45309;
+}
+
+/* Boton del asistente y firma de abajo. */
+.app-interna .chat-fab {
+  background: linear-gradient(135deg, var(--v-600), var(--v-800));
+  box-shadow: 0 14px 30px -10px rgba(4, 95, 70, 0.8);
+}
+
+.app-interna .marca-agua {
+  background: rgba(242, 246, 244, 0.92);
+  color: var(--gris-claro);
+}
+
+.app-interna .marca-agua-nombre {
+  color: var(--v-700);
+}
+
+/* En la portada y el ingreso (fondo verde) la firma va transparente. */
+.app-interna .page-center ~ .marca-agua {
+  background: transparent;
+  backdrop-filter: none;
+  color: rgba(236, 253, 245, 0.6);
+}
+
+.app-interna .page-center ~ .marca-agua .marca-agua-nombre {
+  color: #a7f3d0;
+}
+
+/* =====================================================================================
+   Telefono: las pestañas pasan a una barra fija abajo con iconos (como una app).
+   ===================================================================================== */
+@media (max-width: 700px) {
+  .app-interna .page {
+    padding-bottom: 120px;
+  }
+
+  .app-interna .tab-nav {
+    position: fixed;
+    top: auto;
+    left: 10px;
+    right: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+    margin: 0;
+    padding: 6px;
+    border: none;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow:
+      0 18px 40px -12px rgba(12, 31, 24, 0.35),
+      0 0 0 1px rgba(12, 31, 24, 0.06);
+  }
+
+  .app-interna .tab-btn {
+    flex-direction: column;
+    gap: 3px;
+    min-width: 72px;
+    padding: 8px 6px 7px;
+    border-radius: 17px;
+    font-size: 0.68rem;
+  }
+
+  .app-interna .tab-btn .icono {
+    width: 22px;
+    height: 22px;
+  }
+
+  .app-interna .tab-btn.active {
+    background: var(--v-50);
+    color: var(--v-700);
+    box-shadow: none;
+  }
+
+  .app-interna .tab-btn .tab-badge {
+    position: absolute;
+    top: 3px;
+    right: 12px;
+    min-width: 17px;
+    margin: 0;
+    padding: 1px 5px;
+    font-size: 0.62rem;
+  }
+
+  /* Al escribir (teclado abierto) la barra se esconde para no tapar el campo. */
+  .app-interna:has(
+      input:not([type='checkbox']):not([type='radio']):not([type='file']):not([type='range']):not([type='color']):focus,
+      textarea:focus,
+      select:focus
+    )
+    .tab-nav {
+    display: none;
+  }
+
+  .app-interna .chat-fab {
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* La firma va al final de la pagina (asi no queda pegada encima de la barra). */
+  .app-interna .page ~ .marca-agua {
+    position: static;
+    background: transparent;
+    padding: 0 12px calc(100px + env(safe-area-inset-bottom, 0px));
+    margin-top: -100px;
+  }
+}
+
+/* Computador / tablet. */
+@media (min-width: 701px) {
+  .app-interna .page {
+    padding: 22px 24px 60px;
+  }
+
+  .app-interna .page-header.cabecera {
+    padding: 22px 28px 26px;
+  }
+
+  .app-interna .cabecera h1 {
+    font-size: 1.9rem;
+  }
+
+  .app-interna .cabecera-avisos .notif-alerta {
+    width: auto;
+  }
+
+  /* En el computador se ven todas las pestañas (si no caben, bajan a otra fila). */
+  .app-interna .tab-nav {
+    flex-wrap: wrap;
+    overflow-x: visible;
+  }
+}

@@ -6,6 +6,13 @@ import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { registrarServiceWorker } from './registrarServiceWorker'
 
 registrarServiceWorker()
+
+// El diseño nuevo (verde, letra Plus Jakarta Sans, menu de abajo) es solo para la app del personal y la portada.
+// La tienda (/tienda) y la pagina web (/web) quedan con su diseño de siempre.
+{
+  const ruta = window.location.pathname
+  if (!ruta.startsWith('/tienda') && !ruta.startsWith('/web')) document.body.classList.add('app-interna')
+}
 // Marca de version (cambia el nombre del archivo principal al publicar, util tras limpiar la cache de Cloudflare).
 ;(window as unknown as { __tltBuild: string }).__tltBuild = '2026-12-07'
 

@@ -11,6 +11,7 @@ import { FiltroPagoBotones } from './FiltroPagoBotones'
 import { FiltroTorreBotones, TODAS_LAS_TORRES } from './FiltroTorreBotones'
 import { OTRAS_TORRES, torreDe, torresDe } from '../lib/torres'
 import { PedidoManual } from './PedidoManual'
+import { Icono } from './Icono'
 import { conTiempo, encolar, esErrorDeRed, guardarCache, leerCache, leerCola, procesarCola } from '../lib/pedidosOffline'
 import {
   ajustarPesoItem,
@@ -73,6 +74,12 @@ const BLOQUEO_ENTREGADO: Record<string, () => boolean> = {
 // pedido se revisan 1 de cada 4 vueltas (por si cambiaron sin que cambie el pedido) y las fotos cada 5 minutos.
 const RESPALDOS_POR_DETALLE = 4
 const FOTOS_VIGENCIA_MS = 5 * 60 * 1000
+
+/** Celular chileno facil de leer: "+56912345678" -> "+56 9 1234 5678". Si no calza, se muestra tal cual. */
+function telefonoBonito(tel: string): string {
+  const m = tel.replace(/\D/g, '').match(/^(?:56)?(9)(\d{4})(\d{4})$/)
+  return m ? `+56 ${m[1]} ${m[2]} ${m[3]}` : tel
+}
 
 export function PedidosTienda() {
   const { session } = useAuth()
@@ -366,6 +373,16 @@ export function PedidosTienda() {
   const visibles = porTorre.filter((p) => coincideFiltroPago(p.metodo_pago, filtro))
   // Pedidos que el filtro de torre esta dejando fuera (para que nunca se pierda uno de vista).
   const fueraDeTorre = pedidos.length - porTorre.length
+  // Resumen de arriba (solo se calcula con lo que ya esta en pantalla, no pide nada al servidor).
+  const porCobrar = pedidos.filter((p) => p.pago_estado !== 'pagado').reduce((s, p) => s + p.total, 0)
+  const minutosMasAntiguo =
+    pedidos.length > 0
+      ? Math.max(0, Math.floor((ahora - Math.min(...pedidos.map((p) => new Date(p.created_at).getTime()))) / 60000))
+      : 0
+  const textoMasAntiguo =
+    minutosMasAntiguo >= 60
+      ? `${Math.floor(minutosMasAntiguo / 60)} h ${minutosMasAntiguo % 60} min`
+      : `${minutosMasAntiguo} min`
 
   return (
     <section className="card">
@@ -383,6 +400,22 @@ export function PedidosTienda() {
           ⏰ Por ahora solo puedes marcar "Ya lo entregué": el pago lo confirma el trabajador de turno con
           "Entregado" para que no se mezcle quién cobró cada pedido.
         </p>
+      )}
+      {pedidos.length > 0 && (
+        <div className="pedidos-resumen">
+          <div>
+            <span>Por entregar</span>
+            <b>{pedidos.length}</b>
+          </div>
+          <div>
+            <span>Por cobrar</span>
+            <b>{formatCLP(porCobrar)}</b>
+          </div>
+          <div className={minutosMasAntiguo >= 30 ? 'pedidos-resumen-alerta' : undefined}>
+            <span>Más antiguo</span>
+            <b>{textoMasAntiguo}</b>
+          </div>
+        </div>
       )}
       <FiltroPagoBotones value={filtro} onChange={setFiltro} cuentas={cuentas} />
       <FiltroTorreBotones torres={torres} value={torreActiva} onChange={setFiltroTorre} cuentas={cuentasTorre} />
@@ -447,14 +480,20 @@ export function PedidosTienda() {
             </button>
             {abiertos.has(p.id) && (
               <div className="pedido-detalle">
-                <p className="subtitle">
-                  📞 <a href={`tel:${p.telefono_cliente}`}>{p.telefono_cliente}</a> · Hecho el{' '}
-                  {new Date(p.created_at).toLocaleString('es-CL', {
-                    day: '2-digit',
-                    month: '2-digit',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                <p className="subtitle pedido-contacto">
+                  <a className="btn-llamar" href={`tel:${p.telefono_cliente}`}>
+                    <Icono nombre="telefono" />
+                    Llamar <small>{telefonoBonito(p.telefono_cliente)}</small>
+                  </a>
+                  <span>
+                    Pedido hecho el{' '}
+                    {new Date(p.created_at).toLocaleString('es-CL', {
+                      day: '2-digit',
+                      month: '2-digit',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
+                  </span>
                 </p>
                 {(items[p.id] ?? []).map((it) => {
                   const foto = it.producto_id ? fotos[it.producto_id] : null

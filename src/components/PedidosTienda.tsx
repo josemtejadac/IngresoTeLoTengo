@@ -8,6 +8,8 @@ import { AgregarProductoPedido } from './AgregarProductoPedido'
 import { CambiarProductoItem } from './CambiarProductoItem'
 import { EntregarMixto } from './EntregarMixto'
 import { FiltroPagoBotones } from './FiltroPagoBotones'
+import { FiltroTorreBotones, TODAS_LAS_TORRES } from './FiltroTorreBotones'
+import { OTRAS_TORRES, torreDe, torresDe } from '../lib/torres'
 import { PedidoManual } from './PedidoManual'
 import { conTiempo, encolar, esErrorDeRed, guardarCache, leerCache, leerCola, procesarCola } from '../lib/pedidosOffline'
 import {
@@ -84,6 +86,7 @@ export function PedidosTienda() {
   const [busyId, setBusyId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [filtro, setFiltro] = useState<FiltroPago>('todos')
+  const [filtroTorre, setFiltroTorre] = useState<string>(TODAS_LAS_TORRES)
   const [ajustando, setAjustando] = useState<string | null>(null)
   const [ajusteGramos, setAjusteGramos] = useState('')
   const [fotos, setFotos] = useState<Record<string, string | null>>(() => cacheInicial?.fotos ?? {})
@@ -345,13 +348,24 @@ export function PedidosTienda() {
     )
   }
 
+  // Filtro por torre (se combina con el de pago). Si la torre elegida se queda sin pedidos, vuelve solo a "Todas".
+  const torres = torresDe(pedidos.map((p) => p.torre))
+  const torreActiva = torres.length > 1 && torres.includes(filtroTorre) ? filtroTorre : TODAS_LAS_TORRES
+  const porTorre =
+    torreActiva === TODAS_LAS_TORRES ? pedidos : pedidos.filter((p) => torreDe(p.torre) === torreActiva)
+  const porPago = pedidos.filter((p) => coincideFiltroPago(p.metodo_pago, filtro))
+  // Cada filtro cuenta respetando el otro: asi los numeros coinciden con lo que se ve al tocarlos.
   const cuentas: Record<FiltroPago, number> = {
-    todos: pedidos.length,
-    online: pedidos.filter((p) => coincideFiltroPago(p.metodo_pago, 'online')).length,
-    efectivo: pedidos.filter((p) => coincideFiltroPago(p.metodo_pago, 'efectivo')).length,
-    tarjeta: pedidos.filter((p) => coincideFiltroPago(p.metodo_pago, 'tarjeta')).length,
+    todos: porTorre.length,
+    online: porTorre.filter((p) => coincideFiltroPago(p.metodo_pago, 'online')).length,
+    efectivo: porTorre.filter((p) => coincideFiltroPago(p.metodo_pago, 'efectivo')).length,
+    tarjeta: porTorre.filter((p) => coincideFiltroPago(p.metodo_pago, 'tarjeta')).length,
   }
-  const visibles = pedidos.filter((p) => coincideFiltroPago(p.metodo_pago, filtro))
+  const cuentasTorre: Record<string, number> = { [TODAS_LAS_TORRES]: porPago.length }
+  for (const t of torres) cuentasTorre[t] = porPago.filter((p) => torreDe(p.torre) === t).length
+  const visibles = porTorre.filter((p) => coincideFiltroPago(p.metodo_pago, filtro))
+  // Pedidos que el filtro de torre esta dejando fuera (para que nunca se pierda uno de vista).
+  const fueraDeTorre = pedidos.length - porTorre.length
 
   return (
     <section className="card">
@@ -371,6 +385,19 @@ export function PedidosTienda() {
         </p>
       )}
       <FiltroPagoBotones value={filtro} onChange={setFiltro} cuentas={cuentas} />
+      <FiltroTorreBotones torres={torres} value={torreActiva} onChange={setFiltroTorre} cuentas={cuentasTorre} />
+      {torreActiva !== TODAS_LAS_TORRES && fueraDeTorre > 0 && (
+        <p className="filtro-torre-aviso">
+          Mostrando solo {torreActiva === OTRAS_TORRES ? 'pedidos de otras direcciones' : `la Torre ${torreActiva}`}.{' '}
+          <strong>
+            {fueraDeTorre === 1 ? 'Hay 1 pedido más' : `Hay ${fueraDeTorre} pedidos más`}
+          </strong>{' '}
+          que no se están mostrando.{' '}
+          <button type="button" className="btn-link" onClick={() => setFiltroTorre(TODAS_LAS_TORRES)}>
+            Ver todos
+          </button>
+        </p>
+      )}
       {sinSenal && (
         <p className="conexion-aviso">
           📶 Sin señal: sigues viendo tus últimos pedidos y puedes marcar entregas; todo se envía solo al volver internet.

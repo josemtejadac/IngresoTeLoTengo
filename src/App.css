@@ -1376,6 +1376,35 @@ textarea {
   margin: 8px 0 12px;
 }
 
+/* Filtro por torre: va debajo del de pago y se acomoda en varias lineas en el telefono. */
+.filtro-torre {
+  align-items: center;
+  margin-top: -4px;
+}
+
+.filtro-torre-etiqueta {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
+  margin-right: 2px;
+}
+
+/* En el telefono, los botones de los filtros un poco mas altos para tocarlos sin errar. */
+@media (max-width: 640px) {
+  .filtro-pago .btn {
+    min-height: 34px;
+  }
+}
+
+.filtro-torre-aviso {
+  margin: -4px 0 12px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: #fef9c3;
+  color: #713f12;
+  font-size: 0.85rem;
+}
+
 .pedido-pagado {
   border-left: 4px solid #16a34a;
   padding-left: 10px;

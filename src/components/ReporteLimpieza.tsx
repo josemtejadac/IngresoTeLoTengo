@@ -205,7 +205,7 @@ export function ReporteLimpieza({ workerId, isAdmin = false }: Props) {
       <h2>🧹 Limpieza y observaciones</h2>
       <p className="subtitle">
         Registra una limpieza (con foto) o deja una observación (solo nota, sin foto obligatoria). Los reportes se
-        borran solos a los 60 días. Lo ven todos los trabajadores y el administrador.
+        borran solos a los 15 días. Lo ven todos los trabajadores y el administrador.
       </p>
 
       <div className="limpieza-bloque limpieza-planificador">

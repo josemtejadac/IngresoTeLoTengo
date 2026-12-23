@@ -116,6 +116,16 @@ function leerCarritoGuardado(): LineaGuardada[] {
   }
 }
 
+/** Billetes con los que probablemente paga el cliente en efectivo (los 3 primeros que superan el total). */
+function sugerirBilletes(total: number): number[] {
+  const out: number[] = []
+  for (const paso of [1000, 2000, 5000, 10000, 20000, 50000]) {
+    const v = Math.ceil(total / paso) * paso
+    if (v > total && !out.includes(v)) out.push(v)
+  }
+  return out.slice(0, 3)
+}
+
 // Si la pagina se recarga sola por una version nueva, vuelve a la misma categoria, busqueda y posicion.
 const VISTA_KEY = 'tlt-tienda-vista'
 
@@ -218,9 +228,13 @@ export function Tienda() {
     total: number
     pedidoId: string
     metodo: MetodoPago
+    pagoCon?: number
   } | null>(null)
-  const [metodo, setMetodo] = useState<MetodoPago>('efectivo')
+  // Sin nada elegido al partir: el cliente tiene que elegir como paga (antes venia marcado efectivo).
+  const [metodo, setMetodo] = useState<MetodoPago | null>(null)
   const [pagoCon, setPagoCon] = useState('')
+  const [errorPago, setErrorPago] = useState<string | null>(null)
+  const pagoRef = useRef<HTMLFieldSetElement>(null)
   const [verHistorial, setVerHistorial] = useState(false)
   // Vuelta desde Flow: ?pago=ok|pendiente|fallo&pedido=<id>
   const [retorno, setRetorno] = useState<{ pago: string; pedido: MiPedido | null } | null>(null)
@@ -586,19 +600,49 @@ export function Tienda() {
   // El peso real se sabe recien al pesar: con pago online no se puede cobrar ni devolver la diferencia.
   const hayPorPeso = cart.some((l) => l.producto.por_peso)
 
-  // Si el total baja de $1.000 mientras se edita el carrito, no se puede dejar elegido tarjeta.
+  // Si el total baja de $1.000 mientras se edita el carrito, no se puede dejar elegido tarjeta: queda sin elegir.
   useEffect(() => {
-    if (metodo === 'tarjeta' && total < 1000) setMetodo('efectivo')
+    if (metodo === 'tarjeta' && total < 1000) setMetodo(null)
   }, [total, metodo])
 
-  // Si se agrega un producto por peso mientras "online" estaba elegido, se cambia solo a efectivo.
+  // Si se agrega un producto por peso mientras "online" estaba elegido, queda sin elegir para que escoja otro.
   useEffect(() => {
-    if (metodo === 'online' && hayPorPeso) setMetodo('efectivo')
+    if (metodo === 'online' && hayPorPeso) setMetodo(null)
   }, [metodo, hayPorPeso])
+
+  // Efectivo: con cuanto paga (obligatorio) y el vuelto que hay que llevarle.
+  const pagoConNum = pagoCon.trim() ? Number(pagoCon) : NaN
+  const pagoConValido = Number.isFinite(pagoConNum) && pagoConNum > 0
+  const billetes = sugerirBilletes(totalConDescuento)
+
+  function elegirMetodo(m: MetodoPago) {
+    setMetodo(m)
+    setErrorPago(null)
+  }
+
+  function avisarPago(msg: string) {
+    setErrorPago(msg)
+    pagoRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' })
+  }
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault()
     if (cart.length === 0) return
+    if (!metodo) {
+      avisarPago('Elige cómo vas a pagar.')
+      return
+    }
+    if (metodo === 'efectivo') {
+      if (!pagoConValido) {
+        avisarPago('Indica con cuánto vas a pagar, así te llevamos el vuelto listo.')
+        return
+      }
+      if (pagoConNum < totalConDescuento) {
+        avisarPago(`Con ${formatCLP(pagoConNum)} no alcanza: el total es ${formatCLP(totalConDescuento)}.`)
+        return
+      }
+    }
+    setErrorPago(null)
     // Justo antes de enviar se lee el horario al dia: si el admin lo cambio hace un momento, se respeta de inmediato.
     await cargarHorarioTienda()
     setAbierta(tiendaAbierta())
@@ -619,7 +663,7 @@ export function Tienda() {
         torre,
         depto,
         metodo,
-        pagoCon: metodo === 'efectivo' && pagoCon.trim() ? Number(pagoCon) : undefined,
+        pagoCon: metodo === 'efectivo' && pagoConValido ? pagoConNum : undefined,
         cupon: cuponAplicado ? cuponCodigo : undefined,
         items: cart.map((l) => {
           if (l.producto.por_peso) {
@@ -644,10 +688,16 @@ export function Tienda() {
         window.location.href = await iniciarPagoFlow(result.pedido_id, email.trim())
         return
       }
-      setConfirmacion({ total: result.total, pedidoId: result.pedido_id, metodo })
+      setConfirmacion({
+        total: result.total,
+        pedidoId: result.pedido_id,
+        metodo,
+        pagoCon: metodo === 'efectivo' && pagoConValido ? pagoConNum : undefined,
+      })
       setCart([])
       setShowCheckout(false)
       setPagoCon('')
+      setMetodo(null)
       quitarCupon()
       if (!guardarDatos) {
         setNombre('')
@@ -826,6 +876,14 @@ export function Tienda() {
           <p className="subtitle">
             Total: <strong>{formatCLP(confirmacion.total)}</strong> · Pago:{' '}
             {METODO_PAGO_LABEL[confirmacion.metodo]} al recibir
+            {confirmacion.pagoCon ? (
+              <>
+                <br />
+                Pagas con {formatCLP(confirmacion.pagoCon)}
+                {confirmacion.pagoCon > confirmacion.total &&
+                  ` · te llevamos ${formatCLP(confirmacion.pagoCon - confirmacion.total)} de vuelto`}
+              </>
+            ) : null}
           </p>
           <NotificacionesPedidoCliente pedidoId={confirmacion.pedidoId} bloque />
           <button
@@ -1183,15 +1241,21 @@ export function Tienda() {
               )}
               {cuponError && <p className="error-text">{cuponError}</p>}
             </div>
-            <p>
+            <div className="checkout-total">
               {cuponAplicado && (
                 <>
-                  Subtotal: {formatCLP(total)}
-                  <br />
+                  <span>Subtotal</span>
+                  <span>{formatCLP(total)}</span>
+                  <span>Descuento cupón</span>
+                  <span className="checkout-descuento">-{formatCLP(montoDescuento)}</span>
                 </>
               )}
-              Total: <strong>{hayAprox ? '≈ ' : ''}{formatCLP(totalConDescuento)}</strong>
-            </p>
+              <span className="checkout-total-etq">Total</span>
+              <strong className="checkout-total-monto">
+                {hayAprox ? '≈ ' : ''}
+                {formatCLP(totalConDescuento)}
+              </strong>
+            </div>
             {hayAprox && (
               <p className="subtitle">
                 Lo pedido por unidad es aproximado: se pesa al armar tu pedido y el valor final se
@@ -1200,6 +1264,7 @@ export function Tienda() {
             )}
 
             <form onSubmit={handleCheckout} className="worker-form tienda-checkout-form">
+              <p className="checkout-titulo">Tus datos</p>
               <label>
                 Nombre
                 <input value={nombre} onChange={(e) => setNombre(e.target.value)} required />
@@ -1238,18 +1303,6 @@ export function Tienda() {
                   </label>
                 </>
               )}
-              {metodo === 'online' && (
-                <label>
-                  Correo (Flow te envía el comprobante)
-                  <input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="tucorreo@ejemplo.com"
-                    required
-                  />
-                </label>
-              )}
               <label className="checkbox-label">
                 <input
                   type="checkbox"
@@ -1263,68 +1316,171 @@ export function Tienda() {
                   🗑️ Borrar mis datos guardados
                 </button>
               )}
-              <fieldset className="pago-metodos">
+              <fieldset
+                ref={pagoRef}
+                className={`pago-metodos pago-opciones${errorPago && !metodo ? ' con-error' : ''}`}
+              >
                 <legend>¿Cómo pagas?</legend>
-                {(['efectivo', 'tarjeta'] as MetodoPago[]).map((m) => {
-                  const bloqueado = m === 'tarjeta' && total < 1000
-                  return (
-                    <label key={m} className={bloqueado ? 'checkbox-label pago-disabled' : 'checkbox-label'}>
-                      <input
-                        type="radio"
-                        name="metodo"
-                        checked={metodo === m}
-                        disabled={bloqueado}
-                        onChange={() => setMetodo(m)}
-                      />
-                      {METODO_PAGO_LABEL[m]} al recibir
-                    </label>
-                  )
-                })}
-                {metodo === 'efectivo' && (
-                  <label className="chat-input">
-                    ¿Con cuánto vas a pagar? (opcional, para que te lleven el vuelto listo)
-                    <input
-                      type="number"
-                      min={0}
-                      value={pagoCon}
-                      onChange={(e) => setPagoCon(e.target.value)}
-                      placeholder={`Ej: ${formatCLP(Math.ceil(total / 1000) * 1000)}`}
-                    />
-                  </label>
-                )}
-                {total < 1000 && (
-                  <p className="subtitle">
-                    Con menos de $1.000 solo se puede pagar en efectivo o con pago online.
-                  </p>
-                )}
-                <label className={hayPorPeso ? 'checkbox-label pago-disabled' : 'checkbox-label'}>
+                {!metodo && <p className="pago-ayuda">Elige una opción para seguir.</p>}
+
+                <label className={`pago-opcion${metodo === 'efectivo' ? ' elegida' : ''}`}>
                   <input
                     type="radio"
                     name="metodo"
+                    value="efectivo"
+                    checked={metodo === 'efectivo'}
+                    onChange={() => elegirMetodo('efectivo')}
+                  />
+                  <span className="pago-icono" aria-hidden="true">💵</span>
+                  <span className="pago-texto">
+                    <strong>Efectivo al recibir</strong>
+                    <small>Pagas cuando te lo entregan</small>
+                  </span>
+                </label>
+                {metodo === 'efectivo' && (
+                  <div className={`pago-con${errorPago ? ' con-error' : ''}`}>
+                    <p className="pago-con-titulo">¿Con cuánto vas a pagar?</p>
+                    <div className="pago-con-chips">
+                      {!hayAprox && (
+                        <button
+                          type="button"
+                          className={pagoConNum === totalConDescuento ? 'chip-elegido' : ''}
+                          onClick={() => {
+                            setPagoCon(String(totalConDescuento))
+                            setErrorPago(null)
+                          }}
+                        >
+                          Justo · {formatCLP(totalConDescuento)}
+                        </button>
+                      )}
+                      {billetes.map((b) => (
+                        <button
+                          key={b}
+                          type="button"
+                          className={pagoConNum === b ? 'chip-elegido' : ''}
+                          onClick={() => {
+                            setPagoCon(String(b))
+                            setErrorPago(null)
+                          }}
+                        >
+                          {formatCLP(b)}
+                        </button>
+                      ))}
+                    </div>
+                    <label className="pago-con-otro">
+                      Otro monto
+                      <input
+                        type="number"
+                        inputMode="numeric"
+                        min={0}
+                        value={pagoCon}
+                        onChange={(e) => {
+                          setPagoCon(e.target.value)
+                          setErrorPago(null)
+                        }}
+                        placeholder={`Ej: ${formatCLP(Math.ceil(totalConDescuento / 1000) * 1000)}`}
+                        aria-invalid={errorPago ? true : undefined}
+                      />
+                    </label>
+                    {pagoConValido && pagoConNum >= totalConDescuento && (
+                      <p className="pago-vuelto">
+                        {pagoConNum === totalConDescuento
+                          ? '✓ Pagas justo, sin vuelto'
+                          : `✓ Te llevamos ${formatCLP(pagoConNum - totalConDescuento)} de vuelto`}
+                      </p>
+                    )}
+                    {errorPago && <p className="error-text pago-error">{errorPago}</p>}
+                    {pagoConValido && pagoConNum < totalConDescuento && !errorPago && (
+                      <p className="pago-falta">
+                        No alcanza: el total es {formatCLP(totalConDescuento)}
+                      </p>
+                    )}
+                    {hayAprox && (
+                      <p className="pago-nota">
+                        Como el total es aproximado, conviene un billete un poco mayor.
+                      </p>
+                    )}
+                  </div>
+                )}
+
+                <label
+                  className={`pago-opcion${metodo === 'tarjeta' ? ' elegida' : ''}${total < 1000 ? ' pago-disabled' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="metodo"
+                    value="tarjeta"
+                    checked={metodo === 'tarjeta'}
+                    disabled={total < 1000}
+                    onChange={() => elegirMetodo('tarjeta')}
+                  />
+                  <span className="pago-icono" aria-hidden="true">💳</span>
+                  <span className="pago-texto">
+                    <strong>Tarjeta al recibir</strong>
+                    <small>
+                      {total < 1000
+                        ? 'Desde $1.000. Con menos, paga en efectivo o online.'
+                        : 'Pagas con tarjeta al recibir'}
+                    </small>
+                  </span>
+                </label>
+
+                <label
+                  className={`pago-opcion${metodo === 'online' ? ' elegida' : ''}${hayPorPeso ? ' pago-disabled' : ''}`}
+                >
+                  <input
+                    type="radio"
+                    name="metodo"
+                    value="online"
                     checked={metodo === 'online'}
                     disabled={hayPorPeso}
-                    onChange={() => setMetodo('online')}
+                    onChange={() => elegirMetodo('online')}
                   />
-                  Pago online (Flow) — tarjeta o transferencia
+                  <span className="pago-icono" aria-hidden="true">🌐</span>
+                  <span className="pago-texto">
+                    <strong>Pago online (Flow)</strong>
+                    <small>
+                      {hayPorPeso
+                        ? 'No disponible: tu pedido tiene productos por peso (se pesan al entregar).'
+                        : 'Tarjeta o transferencia, pagas ahora'}
+                    </small>
+                  </span>
                 </label>
-                {hayPorPeso && (
-                  <p className="subtitle">
-                    Tu pedido tiene productos por peso (se pesan al entregar): con esos solo se puede pagar al
-                    recibir.
-                  </p>
+                {metodo === 'online' && (
+                  <label className="pago-correo">
+                    Correo (Flow te envía el comprobante)
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="tucorreo@ejemplo.com"
+                      required
+                    />
+                  </label>
                 )}
+                {errorPago && metodo !== 'efectivo' && <p className="error-text pago-error">{errorPago}</p>}
               </fieldset>
               {error && <p className="error-text">{error}</p>}
-              <div className="report-row">
+              <div className="checkout-botones">
+                <button type="submit" className="btn btn-primary btn-confirmar" disabled={busy}>
+                  {busy ? (
+                    'Enviando...'
+                  ) : (
+                    <>
+                      {metodo === 'online' ? 'Ir a pagar' : 'Confirmar pedido'}
+                      <span className="btn-confirmar-total">
+                        {hayAprox ? '≈ ' : ''}
+                        {formatCLP(totalConDescuento)}
+                      </span>
+                    </>
+                  )}
+                </button>
                 <button
                   type="button"
-                  className="btn btn-secondary"
+                  className="btn btn-secondary btn-seguir"
                   onClick={() => setShowCheckout(false)}
                 >
                   Seguir comprando
-                </button>
-                <button type="submit" className="btn btn-primary" disabled={busy}>
-                  {busy ? 'Enviando...' : metodo === 'online' ? 'Ir a pagar' : 'Confirmar pedido'}
                 </button>
               </div>
             </form>

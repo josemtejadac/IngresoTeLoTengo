@@ -158,7 +158,7 @@ export function AgregarPendientes({ workerId, pendientes, onGuardado }: Props) {
             </>
           )}
           {rows.length > 1 && (
-            <button type="button" className="btn-link" onClick={() => setRows((prev) => prev.filter((_, idx) => idx !== i))}>
+            <button type="button" className="btn-link btn-quitar" onClick={() => setRows((prev) => prev.filter((_, idx) => idx !== i))}>
               Quitar
             </button>
           )}

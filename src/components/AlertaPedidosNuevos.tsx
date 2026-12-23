@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { formatCLP } from '../lib/payroll'
 import { useRealtimeRefresh } from '../lib/realtime'
@@ -10,6 +10,9 @@ interface Props {
   /** Cantidad de pedidos por entregar, para la marca en la pestaña Pedidos. */
   onCantidad: (n: number) => void
 }
+
+/** Cuanto queda visible la barra de pedidos nuevos o cancelados. */
+const SEGUNDOS_AVISO = 10
 
 interface Aviso {
   id: string
@@ -133,6 +136,14 @@ export function AlertaPedidosNuevos({ onVerPedidos, onCantidad }: Props) {
 
   // Tiempo real + al volver a la app + respaldo cada 15 segundos.
   useRealtimeRefresh(['ingreso_pedidos_tienda'], revisar, 15000)
+
+  // La barra se quita sola a los 10 segundos (si llega otro pedido, vuelve a contar desde cero).
+  // Solo se esconde el aviso: la revision de pedidos sigue igual y el pedido queda en la lista.
+  useEffect(() => {
+    if (avisos.length === 0) return
+    const t = setTimeout(() => setAvisos([]), SEGUNDOS_AVISO * 1000)
+    return () => clearTimeout(t)
+  }, [avisos])
 
   if (avisos.length === 0) return null
 

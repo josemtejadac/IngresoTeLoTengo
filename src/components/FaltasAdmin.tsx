@@ -144,7 +144,7 @@ export function FaltasAdmin({ workers, onCambio }: { workers: Profile[]; onCambi
                   <strong>{nombre(f.worker_id)}</strong> · {fechaCorta(f.fecha)}
                   {w && <> · -{formatCLP(valorDiaFalta(w))}</>}
                 </span>
-                <button type="button" className="btn-link" onClick={() => quitar(f)}>
+                <button type="button" className="btn-link btn-quitar" onClick={() => quitar(f)}>
                   Quitar
                 </button>
               </li>

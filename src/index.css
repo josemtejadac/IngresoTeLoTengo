@@ -11,6 +11,14 @@
   box-sizing: border-box;
 }
 
+/* Botones y campos con la misma letra que el resto de la app (el navegador les pone otra por defecto). */
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+}
+
 html,
 body {
   margin: 0;

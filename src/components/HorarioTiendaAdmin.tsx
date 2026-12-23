@@ -321,7 +321,7 @@ export function HorarioTiendaAdmin() {
                       {x.cerrado ? 'cerrado todo el día' : `${sinCero(x.abre ?? '')} a ${sinCero(x.cierra ?? '')}`}
                       {x.fecha === hoy && ' (hoy)'}
                     </span>
-                    <button type="button" className="btn-link" disabled={busy} onClick={() => quitarCambio(x.fecha)}>
+                    <button type="button" className="btn-link btn-quitar" disabled={busy} onClick={() => quitarCambio(x.fecha)}>
                       Quitar
                     </button>
                   </li>

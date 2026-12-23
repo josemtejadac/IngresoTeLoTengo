@@ -169,12 +169,49 @@ select {
 }
 
 .btn-link {
-  background: none;
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
   color: #1d4ed8;
-  text-decoration: underline;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  line-height: 1.2;
+  text-decoration: none;
   cursor: pointer;
-  padding: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  white-space: nowrap;
+  vertical-align: middle;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.btn-link:hover:not(:disabled) {
+  background: #dbeafe;
+  border-color: #93c5fd;
+}
+
+.btn-link:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-link:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* "Quitar": mismo boton suave, en rojo. */
+.btn-link.btn-quitar {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #b91c1c;
+}
+
+.btn-link.btn-quitar:hover:not(:disabled) {
+  background: #fee2e2;
+  border-color: #fca5a5;
 }
 
 .tab-nav {
@@ -274,6 +311,7 @@ select {
 .btn-link-sutil {
   background: none;
   border: none;
+  font-family: inherit;
   color: #94a3b8;
   font-size: 0.85rem;
   cursor: pointer;

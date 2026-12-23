@@ -507,30 +507,31 @@
 .app-interna .acciones-marcar {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 8px;
   margin-bottom: 14px;
 }
 
+/* Compactos: una linea, icono al lado del texto (fáciles de tocar, sin ocupar media pantalla). */
 .app-interna .acciones-marcar .btn {
-  min-height: 86px;
+  min-height: 48px;
   display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: space-between;
+  align-items: center;
   gap: 8px;
-  padding: 13px 14px;
-  border-radius: 20px;
+  padding: 7px 10px;
+  border-radius: 14px;
   border: 1px solid transparent;
-  font-size: 0.92rem;
+  font-size: 0.84rem;
+  line-height: 1.15;
   text-align: left;
   box-shadow: var(--sombra);
 }
 
 .app-interna .acciones-marcar .btn .icono {
-  width: 34px;
-  height: 34px;
-  padding: 7px;
-  border-radius: 12px;
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  padding: 5px;
+  border-radius: 9px;
   background: rgba(255, 255, 255, 0.2);
 }
 
@@ -1115,6 +1116,10 @@
 
   .app-interna .cabecera h1 {
     font-size: 1.9rem;
+  }
+
+  .app-interna .acciones-marcar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 
   .app-interna .cabecera-avisos .notif-alerta {

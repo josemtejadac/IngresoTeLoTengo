@@ -37,6 +37,23 @@
   overflow-x: clip;
 }
 
+/* Sin seleccionar ni copiar textos al mantener apretado (no sale el menu Copiar / Traducir y se siente
+   como una app). Los campos para escribir siguen funcionando normal (se pueden escribir, pegar y corregir). */
+.app-interna {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.app-interna input,
+.app-interna textarea,
+.app-interna select,
+.app-interna [contenteditable='true'] {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
+
 .app-interna h1,
 .app-interna h2,
 .app-interna h3 {

@@ -16,6 +16,16 @@ export function esTemaHalloween(): boolean {
   return hoy >= HALLOWEEN_DESDE && hoy < HALLOWEEN_HASTA
 }
 
+// Navidad 2026: personal y tienda (nunca la pagina web). BORRAR despues del 1 de enero junto con temaNavidad.css.
+const NAVIDAD_DESDE = '2026-12-01'
+/** Primer dia en que todo vuelve a la normalidad (1 de enero, hora de Chile). */
+const NAVIDAD_HASTA = '2027-01-01'
+
+export function esTemaNavidad(): boolean {
+  const hoy = hoyChile()
+  return hoy >= NAVIDAD_DESDE && hoy < NAVIDAD_HASTA
+}
+
 /** Categorias que van primero y resaltadas en la tienda mientras dura su temporada. */
 export function categoriasDestacadas(): string[] {
   return esTemaHalloween() ? ['HALLOWEEN'] : []

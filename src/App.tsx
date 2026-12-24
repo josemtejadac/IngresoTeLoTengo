@@ -7,6 +7,7 @@ import { MarcaAgua } from './components/MarcaAgua'
 import './App.css'
 import '@fontsource-variable/plus-jakarta-sans/wght.css'
 import './temaPersonal.css'
+import './temaNavidad.css' // Navidad 2026 (se apaga solo el 1 de enero). BORRAR despues del 1 de enero.
 
 // Cada ruta se baja aparte: asi un trabajador que solo marca entrada no descarga el panel de
 // admin (con jsPDF, xlsx, html2canvas) ni la tienda, y el cliente de la tienda no descarga los

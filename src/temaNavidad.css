@@ -1,0 +1,454 @@
+/* ===================== Tema de Navidad 2026 (solo el aspecto) =====================
+   Se activa con la clase "tema-navidad" en <body>, que pone main.tsx SOLO mientras dura la fecha
+   (ver esTemaNavidad en lib/temaTienda.ts) y nunca en la pagina web (/web).
+   Desde el 1 de enero de 2027 la clase ya no se pone y todo se ve como siempre.
+   BORRAR despues del 1 de enero: este archivo, su import en App.tsx, el bloque en main.tsx y esTemaNavidad. */
+
+body.tema-navidad {
+  --nv-rojo: #c8102e;
+  --nv-rojo-osc: #8f0c22;
+  --nv-oro: #f4c542;
+  --nv-oro-osc: #c99a1c;
+  --nv-pino: #0a3a28;
+  --nv-pino-2: #0f5132;
+  --nv-crema: #fbf6ee;
+}
+
+/* ---------- Nieve que cae (se mueve con transform: liviano para el telefono) ---------- */
+@keyframes nv-nieve {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(200px);
+  }
+}
+
+@keyframes nv-brillo {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.78;
+  }
+}
+
+body.tema-navidad.app-interna .page-header.cabecera::before,
+body.tema-navidad .tienda-hero::before,
+body.tema-navidad.app-interna .page-center::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -200px;
+  height: calc(100% + 200px);
+  pointer-events: none;
+  z-index: 0;
+  background-image:
+    radial-gradient(circle at 18px 26px, rgba(255, 255, 255, 0.95) 0 2px, transparent 2.8px),
+    radial-gradient(circle at 74px 8px, rgba(255, 255, 255, 0.75) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 128px 52px, rgba(255, 255, 255, 0.9) 0 2.4px, transparent 3.2px),
+    radial-gradient(circle at 182px 118px, rgba(255, 255, 255, 0.7) 0 1.4px, transparent 2.2px),
+    radial-gradient(circle at 52px 104px, rgba(255, 255, 255, 0.85) 0 1.8px, transparent 2.6px),
+    radial-gradient(circle at 112px 160px, rgba(255, 255, 255, 0.9) 0 2px, transparent 2.8px),
+    radial-gradient(circle at 26px 178px, rgba(255, 255, 255, 0.6) 0 1.2px, transparent 2px),
+    radial-gradient(circle at 168px 190px, rgba(255, 255, 255, 0.8) 0 1.7px, transparent 2.5px),
+    radial-gradient(circle at 150px 22px, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 92px 82px, rgba(255, 255, 255, 0.55) 0 1px, transparent 1.8px),
+    radial-gradient(circle at 196px 70px, rgba(255, 255, 255, 0.6) 0 1.1px, transparent 1.9px),
+    radial-gradient(circle at 64px 140px, rgba(255, 255, 255, 0.5) 0 0.9px, transparent 1.7px);
+  background-size: 200px 200px;
+  opacity: 0.85;
+  animation: nv-nieve 14s linear infinite;
+  will-change: transform;
+}
+
+/* ---------- Guirnalda de luces de colores colgando del borde de arriba ---------- */
+body.tema-navidad.app-interna .page-header.cabecera::after,
+body.tema-navidad .tienda-hero::after,
+body.tema-navidad.app-interna .page-center::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 30px;
+  pointer-events: none;
+  z-index: 2;
+  background:
+    radial-gradient(4.6px 6.2px at 24px 17px, #ff4d5e 0 92%, transparent 100%) 0 0 / 192px 30px repeat-x,
+    radial-gradient(4.6px 6.2px at 24px 17px, #ffd23f 0 92%, transparent 100%) 48px 0 / 192px 30px repeat-x,
+    radial-gradient(4.6px 6.2px at 24px 17px, #4ade80 0 92%, transparent 100%) 96px 0 / 192px 30px repeat-x,
+    radial-gradient(4.6px 6.2px at 24px 17px, #7cc4ff 0 92%, transparent 100%) 144px 0 / 192px 30px repeat-x,
+    radial-gradient(13px 13px at 24px 17px, rgba(255, 77, 94, 0.55), transparent 100%) 0 0 / 192px 30px repeat-x,
+    radial-gradient(13px 13px at 24px 17px, rgba(255, 210, 63, 0.55), transparent 100%) 48px 0 / 192px 30px repeat-x,
+    radial-gradient(13px 13px at 24px 17px, rgba(74, 222, 128, 0.5), transparent 100%) 96px 0 / 192px 30px repeat-x,
+    radial-gradient(13px 13px at 24px 17px, rgba(124, 196, 255, 0.5), transparent 100%) 144px 0 / 192px 30px repeat-x,
+    radial-gradient(28px 11px at 24px 0, transparent 0 84%, rgba(12, 20, 16, 0.85) 87% 100%, transparent 106%) 0 0 / 48px
+      30px repeat-x;
+  animation: nv-brillo 2.6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body.tema-navidad.app-interna .page-header.cabecera::before,
+  body.tema-navidad .tienda-hero::before,
+  body.tema-navidad.app-interna .page-center::before,
+  body.tema-navidad.app-interna .page-header.cabecera::after,
+  body.tema-navidad .tienda-hero::after,
+  body.tema-navidad.app-interna .page-center::after {
+    animation: none;
+  }
+}
+
+/* ---------- Gorro de Viejito Pascuero sobre el logo ---------- */
+body.tema-navidad.app-interna .cabecera .brand-row,
+body.tema-navidad .tienda-hero .brand-row,
+body.tema-navidad .login-brand {
+  position: relative;
+}
+
+body.tema-navidad.app-interna .cabecera .brand-row::before,
+body.tema-navidad .tienda-hero .brand-row::before,
+body.tema-navidad .login-brand::before {
+  content: '';
+  position: absolute;
+  pointer-events: none;
+  z-index: 3;
+  width: 40px;
+  height: 35px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 56'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23f0283f'/%3E%3Cstop offset='1' stop-color='%23a50d24'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M7 43 Q11 15 38 9 Q53 6 57 22 Q50 17 46 21 Q49 31 50 43 Z' fill='url(%23r)'/%3E%3Cpath d='M15 40 Q18 22 34 14' stroke='%23ff8a98' stroke-width='3' fill='none' stroke-linecap='round' opacity='.55'/%3E%3Crect x='2' y='38' width='54' height='13' rx='6.5' fill='%23fff'/%3E%3Crect x='2' y='38' width='54' height='13' rx='6.5' fill='none' stroke='%23e2e8f0' stroke-width='1.5'/%3E%3Ccircle cx='56' cy='24' r='6.8' fill='%23fff' stroke='%23e2e8f0' stroke-width='1.2'/%3E%3C/svg%3E")
+    center / contain no-repeat;
+  filter: drop-shadow(0 3px 4px rgba(0, 0, 0, 0.3));
+  transform: rotate(-16deg);
+}
+
+/* ======================================= PERSONAL ======================================= */
+
+body.tema-navidad.app-interna .page-header.cabecera {
+  padding-top: 34px;
+  background:
+    radial-gradient(260px 200px at 100% 0%, rgba(244, 197, 66, 0.28), transparent 70%),
+    radial-gradient(300px 220px at -5% 115%, rgba(200, 16, 46, 0.55), transparent 70%),
+    linear-gradient(140deg, #072a1d 0%, var(--nv-pino) 45%, var(--nv-pino-2) 100%);
+  box-shadow: 0 22px 44px -22px rgba(143, 12, 34, 0.55);
+}
+
+body.tema-navidad.app-interna .page-header.cabecera > * {
+  position: relative;
+  z-index: 1;
+}
+
+body.tema-navidad.app-interna .cabecera .brand-row::before {
+  left: -9px;
+  top: -20px;
+}
+
+body.tema-navidad.app-interna .cabecera .brand-row .subtitle::after {
+  content: '🎄 ¡Feliz Navidad!';
+  display: inline-block;
+  margin-left: 8px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--nv-rojo), var(--nv-rojo-osc));
+  color: #fff;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  vertical-align: 2px;
+  box-shadow: 0 4px 10px -4px rgba(143, 12, 34, 0.8);
+}
+
+body.tema-navidad.app-interna .cabecera .mes-actual {
+  border-color: rgba(244, 197, 66, 0.55);
+  color: #fde68a;
+}
+
+/* Pestaña elegida en rojo navideño (en el telefono, con una estrellita dorada). */
+body.tema-navidad.app-interna .tab-btn.active {
+  background: linear-gradient(135deg, #d61f3a, var(--nv-rojo-osc));
+  box-shadow: 0 6px 14px -8px rgba(143, 12, 34, 0.9);
+}
+
+@media (max-width: 700px) {
+  body.tema-navidad.app-interna .tab-btn.active {
+    background: #fdeef0;
+    color: var(--nv-rojo);
+    box-shadow: inset 0 0 0 1.5px #f9c9d0;
+  }
+
+  body.tema-navidad.app-interna .tab-btn.active::before {
+    content: '★';
+    position: absolute;
+    top: 1px;
+    left: 50%;
+    transform: translateX(-50%);
+    color: var(--nv-oro);
+    font-size: 0.62rem;
+    line-height: 1;
+    text-shadow: 0 0 6px rgba(244, 197, 66, 0.9);
+    pointer-events: none;
+  }
+
+  body.tema-navidad.app-interna .tab-nav {
+    box-shadow:
+      0 18px 40px -12px rgba(12, 31, 24, 0.35),
+      0 0 0 1px rgba(200, 16, 46, 0.12);
+  }
+}
+
+/* Mi sueldo: como un regalo, con cinta dorada en la esquina. */
+body.tema-navidad.app-interna .card.pay-card {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  background:
+    radial-gradient(240px 180px at 105% -10%, rgba(244, 197, 66, 0.3), transparent 70%),
+    radial-gradient(260px 200px at -10% 110%, rgba(200, 16, 46, 0.35), transparent 70%),
+    linear-gradient(150deg, #072a1d 0%, var(--nv-pino) 55%, #0d4a31 100%);
+}
+
+body.tema-navidad.app-interna .card.pay-card::after {
+  content: '★ Felices fiestas ★';
+  position: absolute;
+  top: 26px;
+  right: -52px;
+  width: 200px;
+  padding: 5px 0;
+  transform: rotate(38deg);
+  background: linear-gradient(90deg, var(--nv-oro-osc), var(--nv-oro), var(--nv-oro-osc));
+  color: #4a2a00;
+  font-size: 0.7rem;
+  font-weight: 800;
+  text-align: center;
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+}
+
+/* Portada, ingreso y pantallas de carga: nieve en toda la pantalla, guirnalda arriba y gorro en el logo. */
+body.tema-navidad.app-interna .page-center {
+  position: relative;
+  background:
+    radial-gradient(520px 380px at 90% -5%, rgba(244, 197, 66, 0.25), transparent 70%),
+    radial-gradient(520px 460px at -10% 105%, rgba(200, 16, 46, 0.5), transparent 70%),
+    linear-gradient(160deg, #06261a 0%, var(--nv-pino) 55%, var(--nv-pino-2) 100%);
+}
+
+body.tema-navidad.app-interna .page-center::before {
+  position: fixed;
+  top: -200px;
+  bottom: 0;
+  height: auto;
+}
+
+body.tema-navidad.app-interna .page-center::after {
+  position: fixed;
+  height: 34px;
+}
+
+body.tema-navidad.app-interna .page-center > * {
+  position: relative;
+  z-index: 1;
+}
+
+body.tema-navidad.app-interna .portada .login-brand::before {
+  left: calc(50% + 4px);
+  top: -26px;
+  width: 64px;
+  height: 56px;
+  transform: rotate(14deg);
+}
+
+body.tema-navidad.app-interna .login-form:not(.portada) .login-brand::before {
+  left: calc(50% + 2px);
+  top: -22px;
+  width: 52px;
+  height: 46px;
+  transform: rotate(14deg);
+}
+
+body.tema-navidad.app-interna .portada-lema::after {
+  content: '🎄 ¡Feliz Navidad y próspero Año Nuevo! 🎄';
+  display: block;
+  width: fit-content;
+  margin: 12px auto 0;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--nv-rojo), var(--nv-rojo-osc));
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 800;
+  box-shadow: 0 10px 22px -10px rgba(200, 16, 46, 0.9);
+}
+
+body.tema-navidad.app-interna .portada .btn-primary {
+  box-shadow:
+    0 0 0 2px rgba(244, 197, 66, 0.55),
+    0 16px 34px -14px rgba(0, 0, 0, 0.55);
+}
+
+body.tema-navidad.app-interna .alerta-pedidos {
+  box-shadow:
+    0 0 0 2px rgba(244, 197, 66, 0.6),
+    0 18px 40px -16px rgba(0, 0, 0, 0.45);
+}
+
+/* ======================================== TIENDA ======================================== */
+body.tema-navidad:not(.app-interna):has(.tienda-hero),
+body.tema-navidad:not(.app-interna):has(.login-brand) {
+  background-color: var(--nv-crema);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' xmlns:xlink='http://www.w3.org/1999/xlink' width='150' height='150' viewBox='0 0 150 150'%3E%3Cdefs%3E%3Cg id='f' stroke='%23e2d3bb' stroke-width='1.5' stroke-linecap='round' fill='none'%3E%3Cpath d='M0-11V11M0-6.5l-3.2-3.2M0-6.5l3.2-3.2M0 6.5l-3.2 3.2M0 6.5l3.2 3.2'/%3E%3Cpath transform='rotate(60)' d='M0-11V11M0-6.5l-3.2-3.2M0-6.5l3.2-3.2M0 6.5l-3.2 3.2M0 6.5l3.2 3.2'/%3E%3Cpath transform='rotate(120)' d='M0-11V11M0-6.5l-3.2-3.2M0-6.5l3.2-3.2M0 6.5l-3.2 3.2M0 6.5l3.2 3.2'/%3E%3C/g%3E%3C/defs%3E%3Cuse href='%23f' xlink:href='%23f' transform='translate(34 36)' opacity='.8'/%3E%3Cuse href='%23f' xlink:href='%23f' transform='translate(112 104) scale(.7)' opacity='.7'/%3E%3Ccircle cx='104' cy='30' r='2' fill='%23e8dcc8'/%3E%3Ccircle cx='40' cy='118' r='1.6' fill='%23e8dcc8'/%3E%3C/svg%3E");
+}
+
+body.tema-navidad:not(.app-interna):has(.tienda-hero) .page {
+  --tienda-chips-bg: var(--nv-crema);
+}
+
+body.tema-navidad .tienda-hero {
+  position: relative;
+  overflow: hidden;
+  flex-shrink: 0;
+  padding-top: 30px;
+  background:
+    radial-gradient(260px 200px at 100% -10%, rgba(244, 197, 66, 0.3), transparent 70%),
+    radial-gradient(300px 240px at 105% 120%, rgba(200, 16, 46, 0.6), transparent 70%),
+    linear-gradient(135deg, #072a1d 0%, var(--nv-pino) 45%, #136b3f 100%);
+  box-shadow: 0 10px 26px -8px rgba(143, 12, 34, 0.45);
+}
+
+body.tema-navidad .tienda-hero > *:not(.halloween-deco) {
+  position: relative;
+  z-index: 1;
+}
+
+body.tema-navidad .tienda-hero .brand-row::before {
+  left: -8px;
+  top: -20px;
+  width: 42px;
+  height: 37px;
+}
+
+body.tema-navidad .tienda-beneficios::before {
+  content: '🎄 ¡Especial Navidad!';
+  background: linear-gradient(135deg, #e11d48, var(--nv-rojo-osc));
+  border-radius: 999px;
+  padding: 4px 11px;
+  font-weight: 800;
+  box-shadow: 0 2px 10px rgba(200, 16, 46, 0.5);
+}
+
+body.tema-navidad .tienda-buscar {
+  box-shadow:
+    0 2px 10px rgba(0, 0, 0, 0.25),
+    0 0 0 2px rgba(244, 197, 66, 0.6);
+}
+
+body.tema-navidad .tienda-chip.activo {
+  background: linear-gradient(135deg, #e11d48, var(--nv-rojo-osc));
+  border-color: transparent;
+  box-shadow: 0 2px 10px rgba(200, 16, 46, 0.4);
+}
+
+body.tema-navidad .tienda-card {
+  box-shadow: 0 1px 4px rgba(120, 53, 15, 0.12);
+}
+
+/* Barra del carrito: rojo con un regalito. */
+body.tema-navidad .tienda-cart-bar {
+  background: linear-gradient(135deg, #d61f3a 0%, var(--nv-rojo-osc) 100%);
+  box-shadow:
+    0 10px 24px -6px rgba(143, 12, 34, 0.6),
+    0 0 0 2px rgba(244, 197, 66, 0.55);
+}
+
+body.tema-navidad .tienda-cart-bar > span::before {
+  content: '🎁 ';
+}
+
+body.tema-navidad .tienda-cart-bar .btn-primary {
+  background: #fff;
+  color: var(--nv-rojo-osc);
+  font-weight: 800;
+}
+
+/* "Tu pedido": regalo en el titulo y cinta de baston de caramelo arriba del formulario. */
+body.tema-navidad .camera-modal:has(.tienda-checkout-form) .modal-top h2::after {
+  content: ' 🎁';
+}
+
+body.tema-navidad .tienda-checkout-form {
+  position: relative;
+  flex-shrink: 0;
+  padding-top: 24px;
+}
+
+body.tema-navidad .tienda-checkout-form::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 7px;
+  border-radius: 16px 16px 0 0;
+  background: repeating-linear-gradient(-45deg, var(--nv-rojo) 0 9px, #fff 9px 18px);
+  pointer-events: none;
+}
+
+body.tema-navidad .checkout-total {
+  background: linear-gradient(135deg, #fff7e6, #fdeef0);
+  border-color: #f6d38a;
+}
+
+body.tema-navidad .checkout-total .checkout-total-etq {
+  color: var(--nv-rojo-osc);
+}
+
+body.tema-navidad .checkout-total .checkout-total-monto {
+  color: var(--nv-rojo);
+}
+
+/* "¡Pedido recibido!" y vuelta del pago online: gorro en el logo, cinta de caramelo y saludo. */
+body.tema-navidad:not(.app-interna) .login-brand::before {
+  left: calc(50% + 2px);
+  top: -20px;
+  width: 50px;
+  height: 44px;
+  transform: rotate(14deg);
+}
+
+body.tema-navidad:not(.app-interna) .page-center .login-form {
+  position: relative;
+  border: none;
+  box-shadow:
+    0 24px 50px -24px rgba(143, 12, 34, 0.45),
+    0 0 0 1px rgba(201, 154, 28, 0.25);
+}
+
+body.tema-navidad:not(.app-interna) .page-center .login-form::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 8px;
+  border-radius: 12px 12px 0 0;
+  background: repeating-linear-gradient(-45deg, var(--nv-rojo) 0 9px, #fff 9px 18px);
+  pointer-events: none;
+}
+
+body.tema-navidad:not(.app-interna) .page-center .login-form .btn-primary {
+  background: linear-gradient(135deg, #d61f3a, var(--nv-rojo-osc));
+  box-shadow: 0 10px 22px -10px rgba(143, 12, 34, 0.8);
+}
+
+/* El saludo solo en "Pedido recibido" y "Pago recibido" (no cuando el pago no se completo). */
+body.tema-navidad:not(.app-interna) .login-form:has(> .login-brand + p.subtitle) .login-brand h1::after,
+body.tema-navidad:not(.app-interna) .login-form.retorno-pago .login-brand h1::after {
+  content: '🎄 ¡Gracias y Feliz Navidad! 🎄';
+  display: block;
+  margin-top: 6px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: var(--nv-rojo);
+}

@@ -4,6 +4,7 @@ import './index.css'
 import App from './App.tsx'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { registrarServiceWorker } from './registrarServiceWorker'
+import { esTemaNavidad } from './lib/temaTienda'
 
 registrarServiceWorker()
 
@@ -12,6 +13,22 @@ registrarServiceWorker()
 {
   const ruta = window.location.pathname
   if (!ruta.startsWith('/tienda') && !ruta.startsWith('/web')) document.body.classList.add('app-interna')
+}
+// Tema de Navidad (solo el aspecto, ver temaNavidad.css): personal y tienda, nunca la pagina web.
+// Se revisa cada minuto: el 1 de enero (hora de Chile) se quita solo, aunque la app quede abierta.
+// BORRAR despues del 1 de enero junto con temaNavidad.css.
+{
+  const aplicarNavidad = () => {
+    try {
+      const activo = esTemaNavidad() && !window.location.pathname.startsWith('/web')
+      document.body.classList.toggle('tema-navidad', activo)
+    } catch {
+      // Si algo falla, la app sigue normal sin el adorno.
+    }
+  }
+  aplicarNavidad()
+  setInterval(aplicarNavidad, 60_000)
+  window.addEventListener('popstate', aplicarNavidad)
 }
 // Marca de version (cambia el nombre del archivo principal al publicar, util tras limpiar la cache de Cloudflare).
 ;(window as unknown as { __tltBuild: string }).__tltBuild = '2026-12-07'

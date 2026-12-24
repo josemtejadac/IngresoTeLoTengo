@@ -278,6 +278,11 @@
   height: 30px;
 }
 
+/* Mientras la pagina web esta oculta, "Tienda" queda sola en su fila: ocupa todo el ancho. */
+.app-interna .portada .btn-secondary:last-child {
+  grid-column: 1 / -1;
+}
+
 /* ---------- Paneles: pagina y encabezado verde ---------- */
 .app-interna .page {
   max-width: 1080px;

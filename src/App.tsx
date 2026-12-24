@@ -15,11 +15,14 @@ import './temaNavidad.css' // Navidad 2026 (se apaga solo el 1 de enero). BORRAR
 const Tienda = lazy(() => import('./routes/Tienda').then((m) => ({ default: m.Tienda })))
 const AdminDashboard = lazy(() => import('./routes/admin/AdminDashboard').then((m) => ({ default: m.AdminDashboard })))
 const WorkerDashboard = lazy(() => import('./routes/worker/WorkerDashboard').then((m) => ({ default: m.WorkerDashboard })))
-const PaginaWeb = lazy(() => import('./routes/PaginaWeb').then((m) => ({ default: m.PaginaWeb })))
+// PAGINA WEB OCULTA (todavia no se usa): no se importa, asi no se descarga nada de ella (ni la guarda la app en el
+// telefono). No se borro: sigue en src/routes/PaginaWeb.tsx. Para volver a mostrarla, quitar los comentarios
+// marcados "PAGINA WEB OCULTA" aqui, en Home.tsx y en main.tsx.
+// const PaginaWeb = lazy(() => import('./routes/PaginaWeb').then((m) => ({ default: m.PaginaWeb })))
 
 function App() {
   const isTienda = window.location.pathname.startsWith('/tienda')
-  const isWeb = window.location.pathname.startsWith('/web')
+  // const isWeb = window.location.pathname.startsWith('/web') // PAGINA WEB OCULTA
   const [showLogin, setShowLogin] = useState(false)
 
   const { session, profile, loading } = useAuth()
@@ -39,9 +42,10 @@ function App() {
     }
 
     // La pagina web tambien es publica (vitrina del catalogo; para pagar lleva a la tienda).
-    if (isWeb) {
-      return <PaginaWeb />
-    }
+    // PAGINA WEB OCULTA: mientras tanto, quien entra a /web ve la portada (ver main.tsx).
+    // if (isWeb) {
+    //   return <PaginaWeb />
+    // }
 
     if (loading) {
       return (

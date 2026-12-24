@@ -23,10 +23,13 @@ export function Home({ onIngreso }: HomeProps) {
           <Icono nombre="tienda" />
           <span>Tienda</span>
         </a>
+        {/* PAGINA WEB OCULTA (todavia no se usa). No se borro: para volver a mostrarla, quitar este comentario
+            y ver tambien App.tsx y main.tsx (buscar "PAGINA WEB OCULTA").
         <a className="btn btn-web" href="/web">
           <Icono nombre="web" />
           <span>Página web</span>
         </a>
+        */}
       </div>
     </div>
   )

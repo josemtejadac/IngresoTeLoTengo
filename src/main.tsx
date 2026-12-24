@@ -7,6 +7,12 @@ import { registrarServiceWorker } from './registrarServiceWorker'
 import { esTemaNavidad } from './lib/temaTienda'
 import { marcarEspanolSinTraducir, protegerDom } from './lib/protegerDom'
 
+// PAGINA WEB OCULTA (todavia no se usa): quien entra a /web (por un enlace viejo, por ejemplo) ve la portada, sin
+// descargar nada de la web. No se borro: para volver a mostrarla, quitar este bloque y ver App.tsx y Home.tsx.
+if (window.location.pathname.startsWith('/web')) {
+  window.history.replaceState(null, '', '/')
+}
+
 // Tienda y app del personal (NO la pagina web, que queda como siempre): se declara en español y sin traducir, y la
 // app se protege si algo ajeno cambia la pagina. Antes, con el traductor del navegador activo, al confirmar un pedido
 // salia "Ocurrio un error" aunque el pedido SI llegaba, y el cliente lo volvia a hacer.

@@ -6,12 +6,23 @@ import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { registrarServiceWorker } from './registrarServiceWorker'
 import { esTemaNavidad } from './lib/temaTienda'
 import { marcarEspanolSinTraducir, protegerDom } from './lib/protegerDom'
+import { contarAperturaApp, elegirPantallaDeInicio } from './lib/inicioApp'
 
 // PAGINA WEB OCULTA (todavia no se usa): quien entra a /web (por un enlace viejo, por ejemplo) ve la portada, sin
 // descargar nada de la web. No se borro: para volver a mostrarla, quitar este bloque y ver App.tsx y Home.tsx.
 if (window.location.pathname.startsWith('/web')) {
   window.history.replaceState(null, '', '/')
 }
+
+// La app instalada en el telefono de un cliente abre directo en la tienda (ver lib/inicioApp.ts). Los telefonos del
+// personal y el navegador siguen igual. Va antes de todo lo demas, que mira en que pantalla se esta.
+try {
+  elegirPantallaDeInicio()
+} catch {
+  // Si algo falla, se abre la portada como siempre.
+}
+// Contador anonimo de telefonos con la app instalada: una vez al dia, 8 s despues de abrir (no estorba la carga).
+setTimeout(() => void contarAperturaApp(), 8000)
 
 // Tienda y app del personal (NO la pagina web, que queda como siempre): se declara en español y sin traducir, y la
 // app se protege si algo ajeno cambia la pagina. Antes, con el traductor del navegador activo, al confirmar un pedido

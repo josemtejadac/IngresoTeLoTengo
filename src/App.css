@@ -43,6 +43,16 @@ html {
   text-decoration: underline;
 }
 
+/* Enlace "Trabajadores" (solo en la tienda de la app instalada): discreto, con mas espacio para tocarlo. */
+.marca-agua-personal {
+  color: #4b5563;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  padding: 8px 4px;
+  margin: -8px -4px;
+}
+
 .page {
   max-width: 960px;
   margin: 0 auto;

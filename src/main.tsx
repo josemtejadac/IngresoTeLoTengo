@@ -7,6 +7,7 @@ import { registrarServiceWorker } from './registrarServiceWorker'
 import { esTemaNavidad } from './lib/temaTienda'
 import { marcarEspanolSinTraducir, protegerDom } from './lib/protegerDom'
 import { contarAperturaApp, elegirPantallaDeInicio } from './lib/inicioApp'
+import { archivosDelError, repararArchivosDanados, repararConTope } from './lib/repararArchivos'
 
 // PAGINA WEB OCULTA (todavia no se usa): quien entra a /web (por un enlace viejo, por ejemplo) ve la portada, sin
 // descargar nada de la web. No se borro: para volver a mostrarla, quitar este bloque y ver App.tsx y Home.tsx.
@@ -67,7 +68,9 @@ registrarServiceWorker()
 // nueva), se recarga la app una sola vez para tomar los archivos nuevos, en vez de quedar en blanco.
 // Como maximo 3 veces por visita y con 1 minuto entre una y otra (antes era 1 sola vez por visita: si se publicaban
 // varias versiones seguidas, el telefono quedaba en blanco).
-window.addEventListener('vite:preloadError', () => {
+// Antes de recargar se reparan los archivos que el telefono guardo danados (ver lib/repararArchivos.ts): si no,
+// la recarga volvia a tomar la copia mala y la pantalla seguia con el error.
+window.addEventListener('vite:preloadError', (evento) => {
   // OJO: no se llama preventDefault: si se hiciera, la pantalla recibiria un resultado vacio y fallaria.
   try {
     const datos = JSON.parse(sessionStorage.getItem('tlt-recarga-chunk-v2') ?? '{"n":0,"t":0}') as { n: number; t: number }
@@ -76,8 +79,13 @@ window.addEventListener('vite:preloadError', () => {
   } catch {
     // sin sessionStorage igual se intenta recargar
   }
-  window.location.reload()
+  const mensaje = (evento as Event & { payload?: { message?: string } }).payload?.message
+  void repararConTope(archivosDelError(mensaje)).finally(() => window.location.reload())
 })
+
+// Revision silenciosa 15 s despues de abrir: si algun archivo guardado quedo danado, se repara antes de que se use.
+// Si todo esta bien no baja nada (solo mira la lista de archivos guardados).
+setTimeout(() => void repararArchivosDanados(), 15_000)
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

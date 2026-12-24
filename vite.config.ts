@@ -44,7 +44,9 @@ export default defineConfig({
       workbox: {
         globPatterns: ['**/*.{js,css,html,png}'],
         // Agrega el manejo de notificaciones push al service worker generado por workbox.
-        importScripts: ['push-handlers.js'],
+        // El "?v=" cambia cada vez que se modifica push-handlers.js: asi el telefono no usa una copia vieja guardada
+        // (Cloudflare le dice al telefono que guarde los archivos hasta 4 horas).
+        importScripts: ['push-handlers.js?v=2026-12-24'],
       },
     }),
   ],

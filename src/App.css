@@ -264,6 +264,37 @@ select {
   margin: 0;
 }
 
+/* Pantalla de error de la app del personal y la portada: tarjeta blanca en columna, el texto largo se corta en
+   varias lineas (antes una direccion larga se salia de la pantalla). */
+.error-pantalla {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+  background: #fff;
+  color: #1f2937;
+  border-radius: 18px;
+  padding: 20px 18px;
+  box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.45);
+  overflow-wrap: anywhere;
+}
+
+.error-pantalla p {
+  margin: 0;
+}
+
+.error-pantalla-titulo {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.error-pantalla-detalle {
+  font-size: 0.72rem;
+  color: #6b7280;
+}
+
 .info-text {
   color: #15803d;
   margin: 0 0 16px;

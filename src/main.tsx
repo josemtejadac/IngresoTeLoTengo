@@ -5,6 +5,19 @@ import App from './App.tsx'
 import { ErrorBoundary } from './ErrorBoundary.tsx'
 import { registrarServiceWorker } from './registrarServiceWorker'
 import { esTemaNavidad } from './lib/temaTienda'
+import { marcarEspanolSinTraducir, protegerDom } from './lib/protegerDom'
+
+// Tienda y app del personal (NO la pagina web, que queda como siempre): se declara en español y sin traducir, y la
+// app se protege si algo ajeno cambia la pagina. Antes, con el traductor del navegador activo, al confirmar un pedido
+// salia "Ocurrio un error" aunque el pedido SI llegaba, y el cliente lo volvia a hacer.
+if (!window.location.pathname.startsWith('/web')) {
+  try {
+    marcarEspanolSinTraducir()
+    protegerDom()
+  } catch {
+    // Si algo falla aqui, la app sigue funcionando igual que antes.
+  }
+}
 
 registrarServiceWorker()
 

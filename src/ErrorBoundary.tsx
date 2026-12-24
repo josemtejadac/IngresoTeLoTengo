@@ -34,6 +34,23 @@ export class ErrorBoundary extends Component<Props, State> {
 
   render() {
     if (this.state.error) {
+      // En la tienda: que el cliente no repita un pedido que probablemente ya llego.
+      if (window.location.pathname.startsWith('/tienda')) {
+        return (
+          <div className="page-center">
+            <div style={{ maxWidth: 420, textAlign: 'center', display: 'flex', flexDirection: 'column', gap: 12 }}>
+              <p className="error-text">Ocurrió un error: {this.state.error.message}</p>
+              <p>
+                Si estabas enviando un pedido, <strong>no lo repitas</strong>: toca «Volver a cargar» y revísalo en «Mis
+                pedidos».
+              </p>
+              <button type="button" className="btn btn-primary" onClick={() => window.location.reload()}>
+                Volver a cargar
+              </button>
+            </div>
+          </div>
+        )
+      }
       return (
         <div className="page-center">
           <p className="error-text">Ocurrió un error: {this.state.error.message}</p>

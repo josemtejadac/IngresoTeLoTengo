@@ -126,6 +126,70 @@ function sugerirBilletes(total: number): number[] {
   return out.slice(0, 3)
 }
 
+// Pedido recien enviado: "¡Pedido recibido!" se sigue mostrando aunque la pagina se recargue (antes, si algo fallaba
+// en pantalla, el cliente no sabia que el pedido SI habia llegado y lo repetia).
+type ConfirmacionPedido = { total: number; pedidoId: string; metodo: MetodoPago; pagoCon?: number }
+const CONFIRMACION_KEY = 'tlt-confirmacion'
+const CONFIRMACION_VIGENCIA_MS = 15 * 60 * 1000
+
+function guardarConfirmacion(c: ConfirmacionPedido | null) {
+  try {
+    if (c) sessionStorage.setItem(CONFIRMACION_KEY, JSON.stringify({ ...c, guardado: Date.now() }))
+    else sessionStorage.removeItem(CONFIRMACION_KEY)
+  } catch {
+    // sin almacenamiento: la confirmacion se ve igual, solo no sobrevive a una recarga
+  }
+}
+
+function leerConfirmacion(): ConfirmacionPedido | null {
+  try {
+    const raw = sessionStorage.getItem(CONFIRMACION_KEY)
+    if (!raw) return null
+    const c = JSON.parse(raw) as ConfirmacionPedido & { guardado: number }
+    const valida =
+      typeof c.pedidoId === 'string' &&
+      typeof c.total === 'number' &&
+      typeof c.metodo === 'string' &&
+      c.metodo in METODO_PAGO_LABEL &&
+      Date.now() - c.guardado < CONFIRMACION_VIGENCIA_MS
+    if (!valida) {
+      sessionStorage.removeItem(CONFIRMACION_KEY)
+      return null
+    }
+    return { total: c.total, pedidoId: c.pedidoId, metodo: c.metodo, pagoCon: typeof c.pagoCon === 'number' ? c.pagoCon : undefined }
+  } catch {
+    return null
+  }
+}
+
+// El ultimo pedido enviado desde este telefono: si intenta mandar exactamente el mismo otra vez al poco rato, se le
+// pregunta antes (lo mas probable es que el primero ya haya llegado).
+const ULTIMO_ENVIO_KEY = 'tlt-ultimo-envio'
+const REPETIDO_VENTANA_MS = 10 * 60 * 1000
+
+function guardarUltimoEnvio(firma: string | null) {
+  try {
+    if (firma) localStorage.setItem(ULTIMO_ENVIO_KEY, JSON.stringify({ firma, enviado: Date.now() }))
+    else localStorage.removeItem(ULTIMO_ENVIO_KEY)
+  } catch {
+    // sin almacenamiento: simplemente no se avisa
+  }
+}
+
+/** Minutos desde que se envio este mismo pedido, o null si no se envio hace poco. */
+function minutosDesdeMismoPedido(firma: string): number | null {
+  try {
+    const raw = localStorage.getItem(ULTIMO_ENVIO_KEY)
+    if (!raw) return null
+    const u = JSON.parse(raw) as { firma: string; enviado: number }
+    const hace = Date.now() - u.enviado
+    if (u.firma !== firma || hace < 0 || hace > REPETIDO_VENTANA_MS) return null
+    return Math.max(1, Math.round(hace / 60000))
+  } catch {
+    return null
+  }
+}
+
 // Si la pagina se recarga sola por una version nueva, vuelve a la misma categoria, busqueda y posicion.
 const VISTA_KEY = 'tlt-tienda-vista'
 
@@ -224,12 +288,11 @@ export function Tienda() {
     const t = setInterval(() => setAbierta(tiendaAbierta()), 30000)
     return () => clearInterval(t)
   }, [])
-  const [confirmacion, setConfirmacion] = useState<{
-    total: number
-    pedidoId: string
-    metodo: MetodoPago
-    pagoCon?: number
-  } | null>(null)
+  const [confirmacion, setConfirmacion] = useState<ConfirmacionPedido | null>(leerConfirmacion)
+  function cerrarConfirmacion() {
+    guardarConfirmacion(null)
+    setConfirmacion(null)
+  }
   // Sin nada elegido al partir: el cliente tiene que elegir como paga (antes venia marcado efectivo).
   const [metodo, setMetodo] = useState<MetodoPago | null>(null)
   const [pagoCon, setPagoCon] = useState('')
@@ -654,8 +717,37 @@ export function Tienda() {
       setError('El pago online requiere un mínimo de $350.')
       return
     }
+    const items = cart.map((l) => {
+      if (l.producto.por_peso) {
+        return l.modo === 'unidades'
+          ? { producto_id: l.producto.id, unidades: l.cantidad }
+          : { producto_id: l.producto.id, gramos: l.cantidad }
+      }
+      return { producto_id: l.producto.id, cantidad: l.cantidad, es_combo: l.esCombo || undefined }
+    })
+    // Mismo pedido (mismos productos y cantidades, misma torre y depto) que uno enviado hace poco: se pregunta antes.
+    const firma = JSON.stringify({
+      torre: torre.trim().toUpperCase(),
+      depto: depto.trim().toUpperCase(),
+      items: [...items].sort((x, y) => x.producto_id.localeCompare(y.producto_id)),
+    })
+    const hace = minutosDesdeMismoPedido(firma)
+    if (
+      hace !== null &&
+      !window.confirm(
+        `Ya enviaste este mismo pedido hace ${hace === 1 ? '1 minuto' : `${hace} minutos`}. ` +
+          'Lo más probable es que ya nos haya llegado: revísalo en «Mis pedidos».\n\n¿Quieres enviarlo otra vez de todas formas?',
+      )
+    ) {
+      setShowCheckout(false)
+      abrirHistorial()
+      return
+    }
     setBusy(true)
     setError(null)
+    // Se anota ANTES de enviar: si algo falla en pantalla mientras se envia, el pedido igual puede llegar.
+    guardarUltimoEnvio(firma)
+    let creado = false
     try {
       const result = await crearPedidoTienda({
         nombre,
@@ -665,15 +757,9 @@ export function Tienda() {
         metodo,
         pagoCon: metodo === 'efectivo' && pagoConValido ? pagoConNum : undefined,
         cupon: cuponAplicado ? cuponCodigo : undefined,
-        items: cart.map((l) => {
-          if (l.producto.por_peso) {
-            return l.modo === 'unidades'
-              ? { producto_id: l.producto.id, unidades: l.cantidad }
-              : { producto_id: l.producto.id, gramos: l.cantidad }
-          }
-          return { producto_id: l.producto.id, cantidad: l.cantidad, es_combo: l.esCombo || undefined }
-        }),
+        items,
       })
+      creado = true
       if (guardarDatos) {
         guardarCliente({ nombre, telefono, email, torre, depto })
         const c = loadClienteGuardado()
@@ -688,12 +774,16 @@ export function Tienda() {
         window.location.href = await iniciarPagoFlow(result.pedido_id, email.trim())
         return
       }
-      setConfirmacion({
+      const conf: ConfirmacionPedido = {
         total: result.total,
         pedidoId: result.pedido_id,
         metodo,
         pagoCon: metodo === 'efectivo' && pagoConValido ? pagoConNum : undefined,
-      })
+      }
+      // Queda anotado de inmediato: si la pagina se recarga, se ve "¡Pedido recibido!" y el carrito no reaparece.
+      guardarConfirmacion(conf)
+      guardarCarrito([])
+      setConfirmacion(conf)
       setCart([])
       setShowCheckout(false)
       setPagoCon('')
@@ -706,6 +796,8 @@ export function Tienda() {
         setDepto('')
       }
     } catch (err) {
+      // El pedido no se creo (respondio con error): si lo intenta de nuevo, no hay que preguntarle nada.
+      if (!creado) guardarUltimoEnvio(null)
       setError(mensajeError(err, 'Error generando el pedido'))
     } finally {
       setBusy(false)
@@ -890,13 +982,13 @@ export function Tienda() {
             type="button"
             className="btn btn-primary"
             onClick={() => {
-              setConfirmacion(null)
+              cerrarConfirmacion()
               abrirHistorial()
             }}
           >
             Ver estado de mi pedido
           </button>
-          <button className="btn btn-secondary" onClick={() => setConfirmacion(null)}>
+          <button className="btn btn-secondary" onClick={cerrarConfirmacion}>
             Hacer otro pedido
           </button>
         </div>
